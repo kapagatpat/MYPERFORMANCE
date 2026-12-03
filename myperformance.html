@@ -95109,6 +95109,9 @@ function fix(html){
 }
 function ensure(){
   if(window.__MP_NRT_ONLY) return;
+  /* Karl 3 Dec: Quality and AHT is no longer in the Team App; it lives in the standalone NRT app */
+  window.MP_TEAM_NRT = false;
+  try { var tb = document.getElementById('m3108-team'); if(tb) tb.title = 'Download the Team App. Quality and AHT is in the NRT app (Export as NRT app).'; } catch(_){}
   var f = window.mp350PrereadHTML;
   if(typeof f === 'function' && !f.__m3119){
     var w = function(){ var out, self = this, args = arguments; window.mp350PrereadHTML = f;
@@ -95223,7 +95226,7 @@ function standalone(){
   try {
     var P = window.mp3106.payload(); if(!P || !P.ok){ window.__m3119go = 0; window.__m3119why = P && P.why; return; }
     var css = document.createElement('style'); css.id = 'm3119-sa-css';
-    css.textContent = '#tab-q6{display:none!important}.mp327 .sysl{display:none!important}#nrt-lf-rca2,#nrt-lf-rca3,#nrt-lf-rca4{display:inline-flex!important}';
+    css.textContent = '#nrt2-kpis,#nrt2-lb-wrap{display:none!important}#nrt-tbl-err-wrap div:has(> #nx-jobtabs){display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}#nrtc-errors-date{margin-top:0!important}#tab-q6{display:none!important}.mp327 .sysl{display:none!important}#nrt-lf-rca2,#nrt-lf-rca3,#nrt-lf-rca4{display:inline-flex!important}';
     document.head.appendChild(css);
     window.mp3106.RT(P);
     try { if(typeof NRT_COL_SHORT !== 'undefined'){ NRT_COL_SHORT.review_out_name = 'Decision'; NRT_COL_SHORT.audit_out = 'Audit'; } } catch(_){}
