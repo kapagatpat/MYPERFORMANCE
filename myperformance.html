@@ -94620,55 +94620,69 @@ window.__m3112pre = function(html){
 
 </script>
 <script data-mp="149">
-/* v3.119 · Karl 3 Dec 2026 · Team App › Quality and AHT: reviewer report on the five North Star goals.
-   Team App only (the main app's NRT: QA and AHT tab is not changed). Nothing removed: the page as it was
-   sits under "All data". New on top: Leaderboard (teams and reviewers, colour-coded scores, avatars, trophy
-   for all five goals), Your report (five goals, Where to focus, Breakdown, Your jobs), a data-source notice
-   and a How to use tour.
-   Numbers: quality from the page's own cube on the Adj view (scored enforcement audits; labelling not scored),
-   AHT pass rate from the page's own pass-rate rule (window.__q3106.pass, SRT User Metrics), job lists from
-   Job Detail (the Team App's per-reviewer jobs). No new formula, no threshold change. */
+/* v3.119 · Karl 3 Dec 2026 · Quality and AHT reviewer report on the five North Star goals.
+   Where: the Team App's Quality and AHT page, and the standalone NRT QA and AHT app ("Export as NRT app",
+   brought back). The main app's own NRT: QA and AHT tab is not changed.
+   Nothing removed: the page as it was sits under "All data". On top: Leaderboard (teams and reviewers,
+   Actual / Meta Adj / Adj, colour-coded goals, photos, trophy for all five), Your report (five goals, Where to
+   focus, Breakdown, Your jobs with notes), a data-source notice and a How to use tour.
+   Numbers: quality from the v3.106 cube (Actual, Meta Adj or Adj; scored enforcement audits, labelling not
+   scored), AHT pass rate from the page's own rule (window.__q3106.pass, SRT User Metrics), job lists from Job
+   Detail. No new formula, no threshold change.
+   Also: job-table headers "Decision" and "Audit", system tags hidden, RCA L1 to L4 filters on the jobs table;
+   the standalone file carries the last 2 weeks of data only. */
 (function(){
 'use strict';
 var q = function(e){ try { window.mpQ && window.mpQ(e); } catch(_){} };
 
-/* ── runtime inside the exported Team App ── */
-function RT(PS){
+/* ── runtime: Team App (host tab-q6) and standalone NRT app (host tab-nrt2) ── */
+function RT(PS, AV, CFG){
   if(window.__q3119) return;
+  CFG = CFG || {}; PS = PS || {}; AV = AV || {};
+  var HOST = CFG.host || 'tab-q6', SA = !!CFG.sa;
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var AVC = ['#4D3293', '#780096', '#1F7BD0', '#0E7C66', '#B91C1C', '#706398'];
   var TICK = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
   var DOWN = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>';
   var TROPHY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="All five goals met"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#F6C945"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>';
   var INFO = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.9v.1"/></svg>';
-  var ST = { mode: 'lb', sub: 'focus', rv: null, me: null, per: 'wk', team: '', find: '', jAll: false, jSw: '', jLim: 25 };
-  try { var m0 = localStorage.getItem('mp3119.mode'); if(/^(lb|rp|all)$/.test(m0 || '')) ST.mode = m0; } catch(_){}
+  var ST = { mode: 'lb', view: 'adj', sub: 'focus', rv: null, me: null, per: 'wk', team: '', find: '', jAll: false, jSw: null, jLim: 25, sec: 'mmss', open: null, rca: [null, null, null, null] };
+  function lsGet(k){ try { return (window.__nrtLS && SA ? window.__nrtLS.get(k) : localStorage.getItem(k)); } catch(_){ return null; } }
+  function lsSet(k, v){ try { if(window.__nrtLS && SA) window.__nrtLS.set(k, v); else localStorage.setItem(k, v); } catch(_){} }
+  (function(){ var m = lsGet('mp3119.mode'), v = lsGet('mp3119.view'), s = lsGet('mp3119.sec');
+    if(/^(lb|rp|all)$/.test(m || '')) ST.mode = m; if(/^(actual|meta|adj)$/.test(v || '')) ST.view = v; if(/^(mmss|s)$/.test(s || '')) ST.sec = s; })();
   function $(id){ return document.getElementById(id); }
+  function host(){ return $(HOST); }
   function E(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function dayY(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1] : '—'; }
   function day(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if(m) return (+m[3]) + ' ' + MON[+m[2] - 1]; var d = new Date(s); return isNaN(d) ? (s || '—') : d.getDate() + ' ' + MON[d.getMonth()]; }
   function pc(v){ return v == null ? '—' : (v >= 0.9995 ? '100%' : (v * 100).toFixed(1) + '%'); }
-  function mmss(s){ if(s == null) return '—'; s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function tm(s){ if(s == null) return '—'; s = Math.round(s); return ST.sec === 's' ? s.toLocaleString() + 's' : Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function n0(v){ return (v || 0).toLocaleString(); }
   function nm(n){ var p = String(n || '').split(', '); return p.length > 1 ? p.slice(1).join(', ') + ' ' + p[0] : String(n || ''); }
   function ini(n){ var p = String(n || '').split(', '), a = (p.length > 1 ? p[1] : p[0]).trim(), b = p.length > 1 ? p[0].trim() : ''; return ((Array.from(a)[0] || '') + (Array.from(b)[0] || '')).toUpperCase() || '?'; }
-  function av(n, sz){ var h = 0, s = String(n || ''); for(var i = 0; i < s.length; i++) h += s.charCodeAt(i); var c = AVC[h % AVC.length];
+  function av(n, sz){
+    var d = AV[n]; if(d && /^data:image\//.test(d)) return '<img class="q19-av" src="' + E(d) + '" alt="" width="' + sz + '" height="' + sz + '" style="width:' + sz + 'px;height:' + sz + 'px">';
+    var h = 0, s = String(n || ''); for(var i = 0; i < s.length; i++) h += s.charCodeAt(i); var c = AVC[h % AVC.length];
     return '<span class="q19-av" aria-hidden="true" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * 0.4) + 'px;background:' + c + '1F;color:' + c + '">' + E(ini(n)) + '</span>'; }
-  function pol(dec, dv){   /* same short codes as the main app's Errors log (nrtPolShort) */
-    var t = String(dec || '').trim();
-    if(!/^[A-Z0-9_]+$/.test(t)){ var d = dv && typeof dv === 'object' ? dv : null; if(d && /^non-violating$/i.test(d.st || d.n || '')) return 'NON_VIOLATING'; return (d && d.n) || t || '—'; }
-    var o = PS[t]; if(o === undefined){ var k = t.replace(/_UNCATEGORIZED$/, ''); o = PS[k]; if(o === undefined){ o = k; if(o.length > 20){ var acc = ''; o.split('_').some(function(p){ var nx = acc ? acc + '_' + p : p; if(nx.length > 20) return true; acc = nx; return false; }); o = acc || o.slice(0, 20); } } }
-    return o;
-  }
+  function decTag(j){   /* same tag format as the Decision column of the job tables (mp327): policy name, green non-violating, red violating; no system tags */
+    var d = j.dv && typeof j.dv === 'object' ? j.dv : null, raw = String(j.dec || '').trim();
+    var name = d && d.n ? d.n : raw, nv = d ? (/^non-violating$/i.test(d.st || '') || /^non.?violating$/i.test(d.n || '')) : /non.?violating/i.test(raw) || !raw;
+    if(!d && /^[A-Z0-9_]+$/.test(raw)){ var o = PS[raw]; if(o === undefined) o = PS[raw.replace(/_UNCATEGORIZED$/, '')]; if(o) name = o; }
+    var subs = d && d.s ? d.s.filter(function(x){ return !/system/i.test(x); }).slice(0, 2) : [];
+    return '<div class="q19-dec"><div class="g ' + (nv ? 'ok' : 'bad') + '">' + E(nv ? 'Non-violating' : name || 'Violating') + '</div>' + subs.map(function(x){ return '<div class="s">' + E(x) + '</div>'; }).join('') + '</div>'; }
+  function notes(t){ var x = String(t || ''); try { var p = JSON.parse(x); if(p && typeof p === 'object') x = Object.keys(p).map(function(k){ return String(p[k] || '').trim(); }).filter(Boolean).join(' | '); } catch(_){} return x.replace(/\s+/g, ' ').trim(); }
   function Q(){ return window.__q3106; }
-  function goals(){ var g = (Q().D || {}).gT || {}; return [['P1P', 'Adj Precision (P1)', g.P || 0.96, 'audits'], ['P1R', 'Adj Recall (P1)', g.R || 0.96, 'violating'],
-    ['P2P', 'Adj Precision (P2–P4)', g.P || 0.96, 'audits'], ['P2R', 'Adj Recall (P2–P4)', g.R || 0.96, 'violating'], ['AHT', 'AHT pass rate', 0.8, 'sub-workflows']]; }
+  function pre(){ return ST.view === 'adj' ? 'Adj ' : ST.view === 'meta' ? 'Meta Adj ' : ''; }
+  function goals(){ var g = (Q().D || {}).gT || {}, p = pre(); return [['P1P', p + 'Precision (P1)', g.P || 0.96, 'audits'], ['P1R', p + 'Recall (P1)', g.R || 0.96, 'violating'],
+    ['P2P', p + 'Precision (P2–P4)', g.P || 0.96, 'audits'], ['P2R', p + 'Recall (P2–P4)', g.R || 0.96, 'violating'], ['AHT', 'AHT pass rate', 0.8, 'sub-workflows']]; }
   function hasQ(r){ return (r.enfTp + r.enfTn + r.enfFp + r.enfFn + r.labTp + r.labTn + r.labFp + r.labFn) > 0; }
   function good(r){ return r.name && !/^ID:/.test(r.name); }
+  function priOf(sw){ var t = ((Q().D || {}).tg || {})[sw]; return t && t.pri === 'P1' ? 'P1' : 'P2–P4'; }
 
   /* ── period and scores ── */
   var memo = { key: '', v: null };
-  function weeks(){ var w = {}; Q().rows('adj').forEach(function(r){ if(r.week && (r.jobs > 0 || hasQ(r))) w[r.week] = 1; }); return Object.keys(w).sort(); }
+  function weeks(){ var w = {}; Q().rows('actual').forEach(function(r){ if(r.week && (r.jobs > 0 || hasQ(r))) w[r.week] = 1; }); return Object.keys(w).sort(); }
   function perWeeks(){ var w = weeks(); if(!w.length) return []; var last = w[w.length - 1];
     if(ST.per === 'wk') return [last]; if(ST.per === '4w') return w.slice(-4); return w.filter(function(x){ return x.slice(0, 7) === last.slice(0, 7); }); }
   function perLabel(ws){ if(!ws.length) return '—'; return ws.length === 1 ? 'WE ' + day(ws[0]) : 'WE ' + day(ws[0]) + ' to ' + day(ws[ws.length - 1]); }
@@ -94682,52 +94696,71 @@ function RT(PS){
     return o;
   }
   function data(){
-    var ws = perWeeks(), key = ws.join(',');
+    var ws = perWeeks(), key = ST.view + '|' + ws.join(',');
     if(memo.key === key && memo.v) return memo.v;
     var W = {}; ws.forEach(function(w){ W[w] = 1; });
-    var rows = Q().rows('adj').filter(function(r){ return W[r.week] && good(r); });
+    var rows = Q().rows(ST.view).filter(function(r){ return W[r.week] && good(r); });
     var byR = {}, byT = {};
     rows.forEach(function(r){ (byR[r.name] = byR[r.name] || []).push(r); if(r.tl && !/no roster/i.test(r.tl)) (byT[r.tl] = byT[r.tl] || []).push(r); });
-    var R = Object.keys(byR).map(function(n){ var rs = byR[n], o = score(rs); return { name: n, tl: rs[0].tl, actor: rs[0].actor, rows: rs, o: o }; });
+    var R = Object.keys(byR).map(function(n){ var rs = byR[n], o = score(rs), ac = {}; rs.forEach(function(x){ if(x.actor) ac[x.actor] = 1; }); return { name: n, tl: rs[0].tl, actors: Object.keys(ac), rows: rs, o: o }; });
     var T = Object.keys(byT).map(function(t){ var rs = byT[t], o = score(rs), rv = {}; rs.forEach(function(r){ rv[r.name] = 1; }); return { name: t, n: Object.keys(rv).length, rows: rs, o: o }; });
     R.sort(function(a, b){ return (b.o.met - a.o.met) || (b.o.ms - a.o.ms) || nm(a.name).localeCompare(nm(b.name)); });
     T.sort(function(a, b){ return (b.o.met - a.o.met) || nm(a.name).localeCompare(nm(b.name)); });
     memo = { key: key, v: { ws: ws, rows: rows, R: R, T: T, site: score(rows) } };
     return memo.v;
   }
+  function cur(){ var d = data(); return d.R.filter(function(x){ return x.name === (ST.rv || ST.me); })[0] || d.R[0]; }
+
+  /* ── multi-select pill, same look as the page filters ── */
+  function pill(key, label, vals, sel, groups){
+    var on = sel != null, lw = label.toLowerCase(), txt = !on ? 'All' : !sel.length ? 'None' : sel.length === 1 ? (vals.filter(function(v){ return v[0] === sel[0]; })[0] || [sel[0], sel[0]])[1] : sel.length + ' picked';
+    var h = '<div class="q19-pill" data-q19k="' + key + '"><button type="button" class="' + (on ? 'on' : '') + '" aria-haspopup="true" aria-expanded="' + (ST.open === key) + '" aria-label="' + E(label + ' filter: ' + txt) + '">' + E(label + ': ' + txt) + ' ▾</button>';
+    if(ST.open === key){
+      h += '<div class="q19-dd" role="listbox" aria-label="' + E(lw) + '"><label class="q19-all"><input type="checkbox" data-q19all="' + key + '"' + (!on ? ' checked' : '') + '> All</label>';
+      (groups || [null]).forEach(function(g){ var list = vals.filter(function(v){ return !g || v[2] === g; }); if(!list.length) return;
+        if(g) h += '<div class="q19-ddg">' + E(g) + '</div>';
+        list.forEach(function(v){ var c = !on || sel.indexOf(v[0]) > -1; h += '<label><input type="checkbox" data-q19v="' + E(v[0]) + '" data-q19vk="' + key + '"' + (c ? ' checked' : '') + '> ' + E(v[1]) + (v[3] != null ? ' <span class="q19-mut">' + v[3] + '</span>' : '') + '</label>'; }); });
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+  function pickSel(cur0, allVals, v, checked){ var c = cur0 ? cur0.slice() : allVals.slice(), i = c.indexOf(v); if(checked && i < 0) c.push(v); if(!checked && i > -1) c.splice(i, 1); return c.length === allVals.length ? null : c; }
 
   /* ── pieces ── */
   function sc(v, g){ return v == null ? '<span class="q19-na" title="Not measured yet">–</span>' : '<span class="' + (v >= g ? 'q19-ok' : 'q19-bad') + '">' + pc(v) + '</span>'; }
   function cells(o){ return goals().map(function(g){ return '<td class="c">' + sc(o[g[0]].v, g[2]) + '</td>'; }).join(''); }
   function heads(){ return goals().map(function(g){ return '<th class="c">' + E(g[1]).replace(' (', '<br>(') + '<span>goal ' + Math.round(g[2] * 100) + '%</span></th>'; }).join(''); }
+  function jdInfo(){ if(SA){ var j = window.__q3119jd || {}; return { d: j.d || '', ml: '' }; } var TD = window.__D || {}; return { d: (TD.asOf || {}).jd || '', ml: TD.ml || '' }; }
   function srcNote(){
-    var D6 = Q().D || {}, TD = window.__D || {}, a = (TD.asOf || {});
+    var D6 = Q().D || {}, J = jdInfo();
     var col = function(t, s, b){ return '<div><div class="q19-lbl">' + t + '</div><b>' + s + '</b><div class="q19-mut">' + b + '</div></div>'; };
     return '<div class="q19-src" role="note"><div class="q19-srch">' + INFO + '<b>Where these numbers come from</b></div>'
-      + '<div class="q19-mut" style="margin:2px 0 10px">Scores and job lists use different files, so they stop on different dates and can differ slightly. Check the dates before you coach from a number.</div>'
-      + '<div class="q19-src3">' + col('Quality scores', 'Audit extract · to ' + dayY((D6.asOf || {}).q), 'Adj Precision and Adj Recall on scored audits. Labelling is not scored.')
+      + '<div class="q19-mut" style="margin:2px 0 10px">Scores and job lists use different files, so they stop on different dates and can differ slightly. Check the dates before you coach from a number.' + (SA ? ' This file carries the last 2 weeks of data only.' : '') + '</div>'
+      + '<div class="q19-src3">' + col('Quality scores', 'Audit extract · to ' + dayY((D6.asOf || {}).q), 'Precision and Recall on scored audits, in the view picked (Actual, Meta Adj or Adj). Labelling is not scored.')
       + col('AHT pass rate', 'SRT User Metrics · to ' + dayY((D6.asOf || {}).a), 'Handle time against each sub-workflow’s target, top 10 sub-workflows by jobs. Goal 80%.')
-      + col('Job lists', 'Job Detail · to ' + dayY(a.jd) + (TD.ml ? ' · ' + E(TD.ml) : ''), (a.jd ? 'Per-job handle time and decisions, up to the 300 slowest jobs a reviewer had. Averages here can differ from the AHT score.' : 'Job Detail was not loaded when this copy was made, so job lists are empty.')) + '</div></div>';
+      + col('Job lists', 'Job Detail · to ' + dayY(J.d) + (J.ml ? ' · ' + E(J.ml) : ''), J.d ? (SA ? 'Per-job handle time, decisions and notes for the 2 weeks in this file.' : 'Per-job handle time, decisions and notes, up to the 300 slowest jobs a reviewer had in the month.') + ' Averages here can differ from the AHT score.' : 'Job Detail was not loaded when this copy was made, so job lists are empty.') + '</div></div>';
   }
   function modes(){ return '<div class="q19-modes" role="tablist" aria-label="Quality and AHT view">' + [['lb', 'Leaderboard'], ['rp', 'Your report'], ['all', 'All data']].map(function(m, i){
       return '<button type="button" role="tab" aria-selected="' + (ST.mode === m[0]) + '" class="' + (ST.mode === m[0] ? 'on' : '') + '" data-q19m="' + m[0] + '"><i>' + (i + 1) + '</i>' + m[1] + '</button>'; }).join('') + '</div>'; }
-  function perSeg(ws){ return '<span class="q19-seg" role="group" aria-label="Period">' + [['wk', 'Latest week'], ['4w', 'Last 4 weeks'], ['mtd', 'Month to date']].map(function(p){
-      return '<button type="button" data-q19p="' + p[0] + '" class="' + (ST.per === p[0] ? 'on' : '') + '" aria-pressed="' + (ST.per === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</span><span class="q19-mut">' + perLabel(ws) + '</span>'; }
+  function seg(attr, cur0, opts, lbl){ return '<span class="q19-seg" role="group" aria-label="' + lbl + '">' + opts.map(function(p){ return '<button type="button" ' + attr + '="' + p[0] + '" class="' + (cur0 === p[0] ? 'on' : '') + '" aria-pressed="' + (cur0 === p[0]) + '"' + (p[2] ? ' title="' + E(p[2]) + '"' : '') + '>' + p[1] + '</button>'; }).join('') + '</span>'; }
+  function viewSeg(){ return seg('data-q19v2', ST.view, [['actual', 'Actual', 'The decision against the audit on every audited job, before any RCA.'], ['meta', 'Meta Adj', 'Errors with an RCA of Policy, Tooling or Protocol (Meta) count as correct.'], ['adj', 'Adj', 'Meta Adj, plus Protocol and People › Auditor errors count as correct.']], 'Score view'); }
+  function perSeg(ws){ return seg('data-q19p', ST.per, [['wk', 'Latest week'], ['4w', 'Last 4 weeks'], ['mtd', 'Month to date']], 'Period') + '<span class="q19-mut">' + perLabel(ws) + '</span>'; }
 
   function leaderboard(){
     var d = data(), top = d.T.length ? d.T[0].o.met : 0;
     var th = '<tr><th class="tr"></th><th class="l">Team lead</th><th class="l">Team</th>' + heads() + '<th class="c">Goals met</th></tr>';
     var teams = d.T.map(function(t){ var first = t.o.met === top && top > 0;
-      return '<tr class="' + (first ? 'gold' : '') + '"><td class="tr">' + (first ? TROPHY.replace('All five goals met', 'First place') : '') + '</td><td class="l"><span class="q19-nm">' + av(t.name, 26) + '<b>' + E(nm(t.name)) + '</b></span></td><td class="l q19-mut">' + t.n + ' reviewer' + (t.n === 1 ? '' : 's') + '</td>' + cells(t.o) + '<td class="c"><b>' + t.o.met + ' of ' + t.o.ms + '</b></td></tr>'; }).join('');
+      return '<tr class="' + (first ? 'gold' : '') + '"><td class="tr">' + (first ? TROPHY.replace('All five goals met', 'First place') : '') + '</td><td class="l"><span class="q19-nm">' + av(t.name, 28) + '<b>' + E(nm(t.name)) + '</b></span></td><td class="l q19-mut">' + t.n + ' reviewer' + (t.n === 1 ? '' : 's') + '</td>' + cells(t.o) + '<td class="c"><b>' + t.o.met + ' of ' + t.o.ms + '</b></td></tr>'; }).join('');
     var tie = d.T.filter(function(t){ return t.o.met === top; }).length;
     var R = d.R.filter(function(r){ return (!ST.team || r.tl === ST.team) && (!ST.find || nm(r.name).toLowerCase().indexOf(ST.find.toLowerCase()) > -1); });
     var full = R.filter(function(r){ return r.o.ms === 5; }), part = R.filter(function(r){ return r.o.ms < 5; });
     var row = function(r){ var me = r.name === ST.me, all5 = r.o.met === 5 && r.o.ms === 5;
-      return '<tr class="q19-rw' + (me ? ' me' : '') + (all5 ? ' gold' : '') + '" data-q19r="' + E(r.name) + '" tabindex="0" title="Open ' + E(nm(r.name)) + '’s report"><td class="tr">' + (all5 ? TROPHY : '') + '</td><td class="l"><span class="q19-nm">' + av(r.name, 26) + '<b>' + E(nm(r.name)) + '</b>' + (me ? '<span class="q19-you">You</span>' : '') + '</span></td><td class="l q19-mut">' + E(nm(r.tl)) + '</td>'
+      return '<tr class="q19-rw' + (me ? ' me' : '') + (all5 ? ' gold' : '') + '" data-q19r="' + E(r.name) + '" tabindex="0" title="Open ' + E(nm(r.name)) + '’s report"><td class="tr">' + (all5 ? TROPHY : '') + '</td><td class="l"><span class="q19-nm">' + av(r.name, 28) + '<b>' + E(nm(r.name)) + '</b>' + (me ? '<span class="q19-you">You</span>' : '') + '</span></td><td class="l q19-mut">' + E(nm(r.tl)) + '</td>'
         + (r.o.ms === 5 ? cells(r.o) + '<td class="c"><b>' + r.o.met + ' of 5</b></td>' : '<td colspan="5" class="c q19-mut">' + (r.o.ms ? r.o.ms + ' of 5 goals measured so far · ' + r.o.met + ' met' : 'No audited or timed jobs yet') + '</td><td></td>') + '</tr>'; };
     var band = function(t, list, ex){ return list.length ? '<tr class="gh"><td class="tr"></td><td class="l" colspan="2">' + t + '</td><td colspan="6" class="l q19-mut">' + list.length + ' reviewer' + (list.length === 1 ? '' : 's') + (ex ? ' · ' + ex : '') + '</td></tr>' + list.map(row).join('') : ''; };
     var tlOpts = '<option value="">All teams</option>' + d.T.map(function(t){ return '<option value="' + E(t.name) + '"' + (ST.team === t.name ? ' selected' : '') + '>' + E(nm(t.name)) + '</option>'; }).join('');
-    return '<div class="q19-bar"><b class="q19-h2">Teams</b><span class="q19-mut">Goals met out of five · trophy for first place</span><span class="q19-r">' + perSeg(d.ws) + '</span></div>'
+    return '<div class="q19-bar q19-ctl">' + viewSeg() + '<span class="q19-r">' + perSeg(d.ws) + '</span></div>'
+      + '<div class="q19-bar"><b class="q19-h2">Teams</b><span class="q19-mut">Goals met out of five · trophy for first place</span></div>'
       + '<div class="q19-card q19-teams"><table class="q19-t">' + th + teams + '</table></div>'
       + (tie > 1 && top > 0 ? '<div class="q19-foot">' + tie + ' teams meet ' + top + ' of 5, so they share first place. Team scores use the same five goals on the team’s combined jobs.</div>' : '<div class="q19-foot">Team scores use the same five goals on the team’s combined jobs.</div>')
       + '<div class="q19-bar" style="margin-top:18px"><b class="q19-h2">Reviewers</b><span class="q19-mut">Grouped by goals met, so equal scores sit together · green at goal · red below goal · – not measured yet</span>'
@@ -94740,16 +94773,19 @@ function RT(PS){
   }
 
   function strip(r, d){
-    var tm = d.T.filter(function(t){ return t.name === r.tl; })[0];
+    var tm0 = d.T.filter(function(t){ return t.name === r.tl; })[0];
     var miss = [];
     var cs = goals().map(function(g){ var x = r.o[g[0]], v = x.v, ok = v != null && v >= g[2]; if(v != null && !ok) miss.push(g[1]);
       var st = v == null ? '<span class="q19-na">Not measured yet</span>' : ok ? '<span class="q19-ok">' + TICK + ' At goal (' + Math.round(g[2] * 100) + '%)</span>' : '<span class="q19-bad">' + DOWN + ' Below goal (' + Math.round(g[2] * 100) + '%)</span>';
       var n = g[0] === 'AHT' ? (x.n ? x.pass + ' of ' + x.n + ' sub-workflows' : 'no sub-workflow with 5+ jobs') : n0(x.n) + ' ' + g[3];
-      var cmp = 'Team ' + pc(tm ? tm.o[g[0]].v : null) + ' · Site ' + pc(d.site[g[0]].v);
+      var cmp = 'Team ' + pc(tm0 ? tm0.o[g[0]].v : null) + ' · Site ' + pc(d.site[g[0]].v);
       return '<div class="q19-cell"><div class="q19-lbl">' + E(g[1]) + '</div><div class="q19-v' + (v != null && !ok ? ' bad' : '') + '">' + pc(v) + '</div><div class="q19-st">' + st + '</div><div class="q19-mut">' + n + '</div><div class="q19-cmp">' + cmp + '</div></div>'; }).join('');
     return '<div class="q19-strip">' + cs + '</div><div class="q19-gl"><b>' + r.o.met + ' of ' + r.o.ms + ' met</b>' + (r.o.ms < 5 ? '<span>· ' + (5 - r.o.ms) + ' not measured yet</span>' : '') + (miss.length ? '<span>· not met: ' + E(miss.join(', ')) + '</span>' : '') + '</div>';
   }
-  function jobsOf(r){ var rec = ((window.__D || {}).R || []).filter(function(x){ return x.rv === r.name; })[0]; return rec && rec.jobs ? rec.jobs : []; }
+  function jobsOf(r){
+    if(!r) return [];
+    if(SA) return typeof window.__q3119jobs === 'function' ? window.__q3119jobs(r.actors) : [];
+    var rec = ((window.__D || {}).R || []).filter(function(x){ return x.rv === r.name; })[0]; return rec && rec.jobs ? rec.jobs : []; }
   function swQ(r){ var o = {}; r.rows.forEach(function(x){ var a = o[x.sw] || (o[x.sw] = { sw: x.sw, pri: x.pri, tp: 0, fp: 0, fn: 0, tn: 0, j: 0, rt: 0 }); a.tp += x.enfTp; a.fp += x.enfFp; a.fn += x.enfFn; a.tn += x.enfTn; a.j += x.jobs; a.rt += +x.reviewTime || 0; }); return o; }
   function focus(r){
     var det = r.o.AHT.det || [], months = {}, J = jobsOf(r), Sq = swQ(r);
@@ -94758,19 +94794,19 @@ function RT(PS){
     var ok = det.filter(function(x){ return x.counted && x.pass; }).sort(function(a, b){ return b.jobs - a.jobs; });
     var nc = det.filter(function(x){ return !x.counted; });
     var bar = function(x){ var MAX = 2.2, w = Math.min(x.aht / x.tgt, MAX) / MAX * 100, tk = 100 / MAX, bad = x.aht > x.tgt;
-      var jl = J.filter(function(j){ return j.sw === x.sw; }), ab = jl.filter(function(j){ return j.h != null && j.t != null && j.h > j.t; }).length;
+      var ab = J.filter(function(j){ return j.sw === x.sw && j.h != null && j.t != null && j.h > j.t; }).length;
       var qq = Sq[x.sw] || { tp: 0, fp: 0, fn: 0, tn: 0 }, aud = qq.tp + qq.fp + qq.fn + qq.tn;
       var ql = aud ? aud + ' audit' + (aud === 1 ? '' : 's') + ' · ' + (qq.fp + qq.fn ? '<span class="q19-bad">' + (qq.fp + qq.fn) + ' error' + (qq.fp + qq.fn === 1 ? '' : 's') + '</span>' : 'no errors') : 'no scored audits';
       return '<div class="q19-fr"><div><b>' + E(x.sw) + '</b><div class="q19-mut">' + n0(x.jobs) + ' job' + (x.jobs === 1 ? '' : 's') + (Object.keys(months).length > 1 ? ' · ' + E(x.m) : '') + '</div></div>'
         + '<div><div class="q19-trk" role="img" aria-label="' + Math.round(x.aht) + ' seconds against a ' + Math.round(x.tgt) + ' second target"><i style="width:' + w.toFixed(1) + '%;background:' + (bad ? '#B91C1C' : '#15803D') + '"></i><s style="left:' + tk.toFixed(1) + '%"></s></div>'
-        + '<div class="q19-mut"><b class="' + (bad ? 'q19-bad' : 'q19-ok') + '">' + Math.round(x.aht) + 's</b> against ' + Math.round(x.tgt) + 's target' + (bad ? ' · ' + Math.round(x.aht - x.tgt) + 's over' : '') + (ab ? ' · Job Detail' + ((window.__D || {}).ml ? ', ' + E(window.__D.ml) : '') + ': ' + ab + ' slow job' + (ab === 1 ? '' : 's') + ' above target' : '') + '</div></div>'
+        + '<div class="q19-mut"><b class="' + (bad ? 'q19-bad' : 'q19-ok') + '">' + tm(x.aht) + '</b> against ' + tm(x.tgt) + ' target' + (bad ? ' · ' + tm(x.aht - x.tgt) + ' over' : '') + (ab ? ' · Job Detail: ' + ab + ' slow job' + (ab === 1 ? '' : 's') + ' above target' : '') + '</div></div>'
         + '<div class="q19-fx"><div class="q19-mut">' + ql + '</div>' + (ab ? '<button type="button" class="q19-lnk" data-q19j="' + E(x.sw) + '">See slow jobs ›</button>' : '') + '</div></div>'; };
     var grp = function(t, ex, list){ return list.length ? '<div class="q19-card"><div class="q19-gh"><b>' + t + '</b><span class="q19-mut">' + ex + '</span></div>' + list.map(bar).join('') + '</div>' : ''; };
     var qm = goals().slice(0, 4).filter(function(g){ var v = r.o[g[0]].v; return v != null && v < g[2]; });
-    var lead = r.o.AHT.v == null ? 'There is no AHT pass rate for this period yet.' : (over.length ? '<b>AHT pass rate ' + pc(r.o.AHT.v) + '</b>: ' + r.o.AHT.pass + ' of ' + r.o.AHT.n + ' sub-workflows are within target. Most time at stake: <b>' + E(over[0].sw) + '</b> (' + n0(over[0].jobs) + ' jobs, ' + Math.round(over[0].aht - over[0].tgt) + 's over).' : 'Every counted sub-workflow is within its AHT target.');
+    var lead = r.o.AHT.v == null ? 'There is no AHT pass rate for this period yet.' : (over.length ? '<b>AHT pass rate ' + pc(r.o.AHT.v) + '</b>: ' + r.o.AHT.pass + ' of ' + r.o.AHT.n + ' sub-workflows are within target. Most time at stake: <b>' + E(over[0].sw) + '</b> (' + n0(over[0].jobs) + ' jobs, ' + tm(over[0].aht - over[0].tgt) + ' over).' : 'Every counted sub-workflow is within its AHT target.');
     var qline = qm.length ? '<div class="q19-card q19-qf"><b class="q19-bad">' + DOWN + ' ' + E(qm.map(function(g){ return g[1]; }).join(', ')) + ' below goal.</b> <span class="q19-mut">The errors behind it, with the RCA, are in the job lists.</span><button type="button" class="q19-btn q19-rca" data-q19e="1">Open errors with RCA</button></div>'
-      : '<div class="q19-card q19-qf"><span class="q19-ok">' + TICK + '</span> <b>Adj Precision and Adj Recall</b> <span class="q19-mut">are at goal or not measured yet for P1 and P2–P4.</span><button type="button" class="q19-btn q19-rca" data-q19e="1">Errors and accurate jobs with RCA</button></div>';
-    return '<div class="q19-lead">' + lead + '</div>' + qline
+      : '<div class="q19-card q19-qf"><span class="q19-ok">' + TICK + '</span> <b>' + pre() + 'Precision and Recall</b> <span class="q19-mut">are at goal or not measured yet for P1 and P2–P4.</span><button type="button" class="q19-btn q19-rca" data-q19e="1">Errors and accurate jobs with RCA</button></div>';
+    return '<div class="q19-bar">' + seg('data-q19t', ST.sec, [['mmss', 'm:ss'], ['s', 'Seconds']], 'Show time as') + '</div><div class="q19-lead">' + lead + '</div>' + qline
       + grp('Over target', 'longest time at stake first', over) + grp('Within target', 'counted in the pass rate', ok) + grp('Not counted', 'in the top 10 by jobs but under 5 jobs', nc)
       + '<div class="q19-foot">The bar is AHT as a share of target; the tick is the target. Each sub-workflow counts once in the pass rate, however many jobs it has.</div>';
   }
@@ -94780,40 +94816,48 @@ function RT(PS){
     var row = function(a, grp){ var aud = a.tp + a.fp + a.fn + a.tn, P = a.tp + a.fp ? a.tp / (a.tp + a.fp) : null, R = a.tp + a.fn ? a.tp / (a.tp + a.fn) : null;
       var t = grp ? null : (TG[a.sw] || {}).a, ah = a.j > 0 && a.rt > 0 ? a.rt / a.j : null, gp = t > 0 && ah != null ? t - ah : null;
       return '<tr class="' + (grp ? 'gh' : '') + '"><td class="l">' + (grp ? '' : '<span style="padding-left:14px"></span>') + E(a.sw) + (!grp && det[a.sw] ? (det[a.sw].counted ? '' : ' <span class="q19-mut">(under 5 jobs)</span>') : '') + '</td><td>' + (aud || '—') + '</td><td>' + sc(P, goals()[0][2]) + '</td><td>' + sc(R, goals()[1][2]) + '</td>'
-        + '<td>' + n0(a.j) + '</td><td>' + (ah == null ? '—' : Math.round(ah)) + '</td><td>' + (t > 0 ? Math.round(t) : '—') + '</td><td>' + (gp == null ? '—' : '<span class="' + (gp >= 0 ? 'q19-ok' : 'q19-bad') + '">' + (gp >= 0 ? '+' : '−') + Math.abs(Math.round(gp)) + '</span>') + '</td></tr>'; };
+        + '<td>' + n0(a.j) + '</td><td>' + (ah == null ? '—' : tm(ah)) + '</td><td>' + (t > 0 ? tm(t) : '—') + '</td><td>' + (gp == null ? '—' : '<span class="' + (gp >= 0 ? 'q19-ok' : 'q19-bad') + '">' + (gp >= 0 ? '+' : '−') + tm(Math.abs(gp)) + '</span>') + '</td></tr>'; };
     var sum = function(list, lbl){ var a = { sw: lbl, tp: 0, fp: 0, fn: 0, tn: 0, j: 0, rt: 0 }; list.forEach(function(x){ a.tp += x.tp; a.fp += x.fp; a.fn += x.fn; a.tn += x.tn; a.j += x.j; }); return a; };
     var all = Object.keys(Sq).map(function(k){ return Sq[k]; }).sort(function(a, b){ return b.j - a.j; });
     var p1 = all.filter(function(x){ return x.pri === 'P1'; }), p2 = all.filter(function(x){ return x.pri !== 'P1'; });
-    return '<div class="q19-card" style="padding:0;overflow:auto"><table class="q19-t q19-bt"><tr><th class="l">Sub-workflow</th><th>Audits</th><th>Adj Precision</th><th>Adj Recall</th><th>Jobs</th><th>AHT (s)</th><th>Target (s)</th><th>Target − AHT (s)</th></tr>'
+    var u = ST.sec === 's' ? ' (s)' : ' (m:ss)';
+    return '<div class="q19-bar">' + seg('data-q19t', ST.sec, [['mmss', 'm:ss'], ['s', 'Seconds']], 'Show time as') + '</div>'
+      + '<div class="q19-card" style="padding:0;overflow:auto"><table class="q19-t q19-bt"><tr><th class="l">Sub-workflow</th><th>Audits</th><th>' + pre() + 'Precision</th><th>' + pre() + 'Recall</th><th>Jobs</th><th>AHT' + u + '</th><th>Target' + u + '</th><th>Target − AHT' + u + '</th></tr>'
       + (p1.length ? row(sum(p1, 'P1 · ' + p1.length + ' sub-workflow' + (p1.length === 1 ? '' : 's')), true) + p1.map(function(x){ return row(x); }).join('') : '')
       + (p2.length ? row(sum(p2, 'P2–P4 · ' + p2.length + ' sub-workflow' + (p2.length === 1 ? '' : 's')), true) + p2.map(function(x){ return row(x); }).join('') : '')
       + '<tr class="tot"><td class="l">AHT pass rate</td><td colspan="6" class="l">' + (r.o.AHT.n ? r.o.AHT.pass + ' of ' + r.o.AHT.n + ' counted sub-workflows within target' : 'No sub-workflow counted yet') + '</td><td>' + sc(r.o.AHT.v, 0.8) + '</td></tr></table></div>'
       + '<div class="q19-foot">P1 and P2–P4 rows add up to the four quality goals above. Labelling audits are not scored. AHT pass rate counts the top 10 sub-workflows by jobs with 5 or more jobs.</div>';
   }
   function jobs(r){
-    var J = jobsOf(r), a = (window.__D || {}).asOf || {};
-    if(!J.length) return '<div class="q19-card q19-emp"><b>No Job Detail jobs for ' + E(nm(r.name)) + '</b><div class="q19-mut">' + (a.jd ? 'Job Detail (to ' + dayY(a.jd) + ') has no jobs for this reviewer in ' + E((window.__D || {}).ml || 'this month') + '.' : 'Job Detail was not loaded when this copy was made. Load it in MyPerformance and export the Team App again.') + '</div><button type="button" class="q19-btn q19-rca" data-q19e="1" style="margin-top:12px">Errors and accurate jobs with RCA</button></div>';
-    var sws = {}; J.forEach(function(j){ sws[j.sw] = 1; });
-    var L = J.filter(function(j){ return (!ST.jSw || j.sw === ST.jSw) && (ST.jAll || (j.h != null && j.t != null && j.h > j.t)); });
-    var nAb = J.filter(function(j){ return (!ST.jSw || j.sw === ST.jSw) && j.h != null && j.t != null && j.h > j.t; }).length;
-    var swOpts = '<option value="">All sub-workflows</option>' + Object.keys(sws).sort().map(function(s){ return '<option value="' + E(s) + '"' + (ST.jSw === s ? ' selected' : '') + '>' + E(s) + '</option>'; }).join('');
-    var rows = L.slice(0, ST.jLim).map(function(j){ var ov = j.h != null && j.t != null ? j.h - j.t : null;
-      return '<tr><td class="l">' + E(day(j.d)) + '</td><td class="l">' + E(j.sw) + '</td><td class="l"><span class="q19-id">' + E(j.j) + '</span> <button type="button" class="q19-lnk" data-q19c="' + E(j.j) + '">Copy</button></td><td class="l" title="' + E(j.dec) + '">' + E(pol(j.dec, j.dv)) + '</td><td>' + mmss(j.h) + '</td><td>' + mmss(j.t) + '</td><td>' + (ov == null ? '—' : '<span class="' + (ov > 0 ? 'q19-bad' : 'q19-ok') + '">' + (ov > 0 ? '+' : '−') + mmss(Math.abs(ov)) + '</span>') + '</td></tr>'; }).join('');
-    return '<div class="q19-bar"><span class="q19-seg" role="group" aria-label="Which jobs"><button type="button" data-q19a="0" class="' + (ST.jAll ? '' : 'on') + '" aria-pressed="' + !ST.jAll + '">Above target <b>' + nAb + '</b></button><button type="button" data-q19a="1" class="' + (ST.jAll ? 'on' : '') + '" aria-pressed="' + ST.jAll + '">All listed <b>' + J.filter(function(j){ return !ST.jSw || j.sw === ST.jSw; }).length + '</b></button></span>'
-      + '<label class="q19-sr" for="q19-jsw">Sub-workflow</label><select id="q19-jsw" class="q19-sel">' + swOpts + '</select><span class="q19-r"><button type="button" class="q19-btn q19-rca" data-q19e="1">Errors and accurate jobs with RCA</button></span></div>'
-      + '<div class="q19-card" style="padding:0;overflow:auto"><div class="q19-gh" style="padding:12px 14px 0"><b>Slowest first</b><span class="q19-mut">From Job Detail · ' + E((window.__D || {}).ml || '') + ' · decision shown as the Errors log shows it, hover for the full decision</span></div>'
-      + '<table class="q19-t q19-bt"><tr><th class="l">Date</th><th class="l">Sub-workflow</th><th class="l">Job ID</th><th class="l">Decision</th><th>Handle time</th><th>Target</th><th>Over target</th></tr>' + (rows || '<tr><td colspan="7" class="c q19-mut" style="padding:16px">No jobs above target here.</td></tr>') + '</table>'
-      + (L.length > ST.jLim ? '<div style="padding:10px 14px"><button type="button" class="q19-lnk" data-q19more="1">Show ' + Math.min(50, L.length - ST.jLim) + ' more of ' + (L.length - ST.jLim) + ' ▾</button></div>' : '') + '</div>'
-      + '<div class="q19-foot">Job Detail keeps up to the 300 slowest jobs per reviewer for the month, so this list is not every job. The AHT score above uses SRT User Metrics.</div>';
+    var J = jobsOf(r), a = jdInfo();
+    if(!J.length) return '<div class="q19-card q19-emp"><b>No Job Detail jobs for ' + E(nm(r.name)) + '</b><div class="q19-mut">' + (a.d ? 'Job Detail (to ' + dayY(a.d) + ') has no jobs for this reviewer' + (a.ml ? ' in ' + E(a.ml) : '') + '.' : 'Job Detail was not loaded when this copy was made. Load it in MyPerformance and export again.') + '</div><button type="button" class="q19-btn q19-rca" data-q19e="1" style="margin-top:12px">Errors and accurate jobs with RCA</button></div>';
+    var cnt = {}; J.forEach(function(j){ cnt[j.sw] = (cnt[j.sw] || 0) + 1; });
+    var swV = Object.keys(cnt).sort().map(function(s){ return [s, s, priOf(s), cnt[s]]; });
+    var inSw = function(j){ return !ST.jSw || ST.jSw.indexOf(j.sw) > -1; };
+    var above = function(j){ return j.h != null && j.t != null && j.h > j.t; };
+    var L = J.filter(function(j){ return inSw(j) && (ST.jAll || above(j)); }).sort(function(x, y){ return (y.h || 0) - (x.h || 0); });
+    var nAb = J.filter(function(j){ return inSw(j) && above(j); }).length, nAll = J.filter(inSw).length;
+    var rows = L.slice(0, ST.jLim).map(function(j){ var ov = j.h != null && j.t != null ? j.h - j.t : null, no = notes(j.no);
+      return '<tr><td class="l nw">' + E(day(j.d)) + '</td><td class="l">' + E(j.sw) + '</td><td class="l nw"><span class="q19-id">' + E(j.j) + '</span> <button type="button" class="q19-lnk" data-q19c="' + E(j.j) + '">Copy</button></td><td class="l" title="' + E(j.dec) + '">' + decTag(j) + '</td>'
+        + '<td class="l q19-no"' + (no ? ' title="' + E(no) + '"' : '') + '>' + (no ? E(no.length > 140 ? no.slice(0, 140) + '…' : no) : '<span class="q19-na">—</span>') + '</td>'
+        + '<td>' + tm(j.h) + '</td><td>' + tm(j.t) + '</td><td>' + (ov == null ? '—' : '<span class="' + (ov > 0 ? 'q19-bad' : 'q19-ok') + '">' + (ov > 0 ? '+' : '−') + tm(Math.abs(ov)) + '</span>') + '</td></tr>'; }).join('');
+    return '<div class="q19-bar">' + seg('data-q19a', ST.jAll ? '1' : '0', [['0', 'Above target <b>' + nAb + '</b>'], ['1', 'All listed <b>' + nAll + '</b>']], 'Which jobs')
+      + pill('jsw', 'Sub-workflow', swV, ST.jSw, ['P1', 'P2–P4'])
+      + seg('data-q19t', ST.sec, [['mmss', 'm:ss'], ['s', 'Seconds']], 'Show time as')
+      + '<span class="q19-r"><button type="button" class="q19-btn q19-rca" data-q19e="1">Errors and accurate jobs with RCA</button></span></div>'
+      + '<div class="q19-card" style="padding:0;overflow:auto"><div class="q19-gh" style="padding:12px 14px 0"><b>Slowest first</b><span class="q19-mut">From Job Detail' + (a.ml ? ' · ' + E(a.ml) : '') + ' · hover a decision or a note for the full text</span></div>'
+      + '<table class="q19-t q19-bt q19-jt"><tr><th class="l">Date</th><th class="l">Sub-workflow</th><th class="l">Job ID</th><th class="l">Decision</th><th class="l">Notes</th><th>Handle time</th><th>Target</th><th>Over target</th></tr>' + (rows || '<tr><td colspan="8" class="c q19-mut" style="padding:16px">No jobs here.</td></tr>') + '</table>'
+      + (L.length > ST.jLim ? '<div style="padding:10px 14px"><button type="button" class="q19-lnk" data-q19more="1">Show ' + Math.min(50, L.length - ST.jLim) + ' more' + (L.length - ST.jLim > 50 ? ' of ' + (L.length - ST.jLim) : '') + ' ▾</button></div>' : '') + '</div>'
+      + '<div class="q19-foot">' + (SA ? 'Job Detail for the 2 weeks in this file.' : 'Job Detail keeps up to the 300 slowest jobs per reviewer for the month, so this list is not every job.') + ' The AHT score above uses SRT User Metrics.</div>';
   }
   function report(){
     var d = data(), R = d.R;
-    if(!R.length) return '<div class="q19-card q19-emp"><b>No reviewer has data in this period</b><div class="q19-mut">Pick a longer period.</div><div style="margin-top:10px">' + perSeg(d.ws) + '</div></div>';
-    var r = R.filter(function(x){ return x.name === (ST.rv || ST.me); })[0] || R[0];
+    if(!R.length) return '<div class="q19-bar q19-ctl">' + viewSeg() + '<span class="q19-r">' + perSeg(d.ws) + '</span></div><div class="q19-card q19-emp"><b>No reviewer has data in this period</b><div class="q19-mut">Pick a longer period.</div></div>';
+    var r = cur();
     var opts = R.slice().sort(function(a, b){ return nm(a.name).localeCompare(nm(b.name)); }).map(function(x){ return '<option value="' + E(x.name) + '"' + (x.name === r.name ? ' selected' : '') + '>' + E(nm(x.name)) + (x.name === ST.me ? ' (you)' : '') + '</option>'; }).join('');
     var subs = [['focus', 'Where to focus'], ['bd', 'Breakdown'], ['jobs', 'Your jobs']];
-    return '<div class="q19-bar q19-pick">' + av(r.name, 34) + '<div><b class="q19-h2">' + E(nm(r.name)) + '</b>' + (r.name === ST.me ? '<span class="q19-you">You</span>' : '') + '<div class="q19-mut">Team ' + E(nm(r.tl)) + '</div></div>'
-      + '<label class="q19-sr" for="q19-rv">Reviewer</label><select id="q19-rv" class="q19-sel" style="margin-left:14px">' + opts + '</select><span class="q19-r">' + perSeg(d.ws) + '</span></div>'
+    return '<div class="q19-bar q19-pick">' + av(r.name, 38) + '<div><b class="q19-h2">' + E(nm(r.name)) + '</b>' + (r.name === ST.me ? '<span class="q19-you">You</span>' : '') + '<div class="q19-mut">Team ' + E(nm(r.tl)) + '</div></div>'
+      + '<label class="q19-sr" for="q19-rv">Reviewer</label><select id="q19-rv" class="q19-sel" style="margin-left:14px">' + opts + '</select><span class="q19-r">' + viewSeg() + perSeg(d.ws) + '</span></div>'
       + strip(r, d)
       + '<div class="q19-subs" role="tablist" aria-label="Report sections">' + subs.map(function(s){ return '<button type="button" role="tab" aria-selected="' + (ST.sub === s[0]) + '" class="' + (ST.sub === s[0] ? 'on' : '') + '" data-q19s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>'
       + '<div class="q19-body">' + (ST.sub === 'bd' ? breakdown(r) : ST.sub === 'jobs' ? jobs(r) : focus(r)) + '</div>';
@@ -94821,8 +94865,8 @@ function RT(PS){
   function html(){ return modes() + srcNote() + (ST.mode === 'lb' ? leaderboard() : ST.mode === 'rp' ? report() : '<div class="q19-foot" style="margin:-4px 0 10px">The full table, filters and job lists, as before.</div>'); }
 
   var CSS = [
-    '#q19{margin:4px 0 16px;color:var(--text,#1C1B29)}#q19 *{box-sizing:border-box}',
-    '#tab-q6.q19-hide>*:not(.ph):not(#q19){display:none!important}',
+    '#q19{margin:4px 0 16px;color:var(--text,#1C1B29);font-size:14px}#q19 *{box-sizing:border-box}',
+    '#' + HOST + '.q19-hide>*:not(.ph):not(#q19){display:none!important}',
     '.q19-modes{display:flex;border:1px solid var(--border,#E2DFEB);border-radius:12px;background:var(--surface,#fff);overflow:hidden;margin:0 0 12px}',
     '.q19-modes button{flex:1;display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:600;color:#706398;background:transparent;border:0;border-left:1px solid var(--divider,#ECEAF2);padding:10px 16px;cursor:pointer;text-align:left}.q19-modes button:first-child{border-left:0}',
     '.q19-modes button i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid #D5CCEA}',
@@ -94832,70 +94876,140 @@ function RT(PS){
     '.q19-lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#706398;margin-bottom:3px}',
     '.q19-mut{color:var(--tm,#6B7090);font-size:13px}.q19-ok{color:#15803D;font-weight:700}.q19-bad{color:#B91C1C;font-weight:700}.q19-na{color:#9A9CB0}',
     '.q19-ok svg,.q19-bad svg{vertical-align:-2px}',
-    '.q19-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.q19-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.q19-h2{font-size:18px}',
+    '.q19-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;position:relative}.q19-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.q19-h2{font-size:18px}',
     '.q19-seg{display:inline-flex;border:1px solid #D5CCEA;border-radius:10px;overflow:hidden;background:var(--surface,#fff)}.q19-seg button{font:inherit;font-size:13px;font-weight:600;color:#4B4C6A;background:transparent;border:0;border-left:1px solid #E2DFEB;padding:6px 12px;cursor:pointer}.q19-seg button:first-child{border-left:0}.q19-seg button.on{background:#EAE5F5;color:#4D3293}.q19-seg b{margin-left:4px}',
     '.q19-sel,.q19-in{font:inherit;font-size:13px;border:1px solid #D5CCEA;border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:inherit;min-height:32px}.q19-in{width:190px}',
+    '.q19-pill{position:relative}.q19-pill>button{font:inherit;font-size:13px;border:1px solid var(--border,#E5E1EE);background:var(--surface,#fff);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--text,#1C1B29)}.q19-pill>button.on{border-color:#5B3FB0;color:#5B3FB0;font-weight:700;background:#F4F0FC}',
+    '.q19-dd{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:240px;max-height:340px;overflow:auto;background:var(--surface,#fff);border:1px solid var(--border,#E5E1EE);border-radius:10px;box-shadow:0 8px 24px rgba(28,27,41,.14);padding:6px}',
+    '.q19-dd label{display:flex;gap:8px;align-items:center;padding:5px 8px;font-size:13px;border-radius:6px;cursor:pointer;white-space:nowrap}.q19-dd label:hover{background:#F4F0FC}.q19-dd .q19-all{border-bottom:1px solid var(--border,#E5E1EE);margin-bottom:4px;font-weight:700}',
+    '.q19-ddg{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#706398;padding:8px 8px 2px}',
     '.q19-card{border:1px solid var(--border,#E2DFEB);border-radius:12px;background:var(--surface,#fff);padding:12px 14px;margin-bottom:12px}.q19-teams,.q19-rvs{padding:0;overflow:auto}',
     '.q19-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.q19-t th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#706398;padding:9px 8px;text-align:right;border-bottom:1px solid var(--border,#E2DFEB);background:#F8F6FC;vertical-align:bottom;white-space:normal;line-height:1.25}',
-    '.q19-t th span{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--tm,#6B7090);margin-top:2px}.q19-t td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--divider,#ECEAF2);white-space:nowrap}',
+    '.q19-t th span{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--tm,#6B7090);margin-top:2px}.q19-t td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--divider,#ECEAF2);white-space:nowrap;vertical-align:middle}',
     '.q19-t .l{text-align:left}.q19-t .c{text-align:center}.q19-t .tr{width:34px;text-align:center;padding-right:0}.q19-t tr.gh td{background:#F7F6FA;font-weight:700}.q19-t tr.tot td{font-weight:700;border-top:2px solid #231F20;border-bottom:0}',
+    '.q19-jt td{vertical-align:top}.q19-jt td.q19-no{white-space:normal;min-width:220px;max-width:340px;font-size:12px;color:var(--ts,#4B4C6A)}.q19-jt td.nw{white-space:nowrap}',
     '.q19-t tr.gold td{background:rgba(246,201,69,.14)}.q19-t tr.me td{background:rgba(77,50,147,.08)}.q19-t tr.q19-rw{cursor:pointer}.q19-t tr.q19-rw:hover td{background:rgba(77,50,147,.05)}.q19-t tr.q19-rw:focus-visible{outline:2px solid #4D3293;outline-offset:-2px}',
-    '.q19-nm{display:inline-flex;align-items:center;gap:9px}.q19-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;flex:none;box-shadow:0 0 0 1px rgba(15,23,42,.08)}',
+    '.q19-nm{display:inline-flex;align-items:center;gap:9px}.q19-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;flex:none;object-fit:cover;box-shadow:0 0 0 1px rgba(15,23,42,.08);background:#F1F5F9}',
     '.q19-you{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid #D5CCEA;background:var(--surface,#fff);color:#4D3293;margin-left:6px}',
+    '.q19-dec{line-height:1.35;white-space:normal;min-width:130px}.q19-dec .g{font-weight:700}.q19-dec .ok{color:#15803D}.q19-dec .bad{color:#B91C1C}.q19-dec .s{padding-left:14px;font-weight:500;font-size:12px}',
     '.q19-foot{font-size:12px;color:var(--tm,#6B7090);margin:4px 2px 10px}',
     '.q19-btn{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:7px 14px;border:1px solid #D5CCEA;background:var(--surface,#fff);color:#4D3293;cursor:pointer}.q19-btn.p{background:#4D3293;border-color:#4D3293;color:#fff}',
     '.q19-lnk{font:inherit;font-size:13px;font-weight:700;color:#4D3293;background:none;border:0;padding:0;cursor:pointer}',
-    '.q19-btn:focus-visible,.q19-lnk:focus-visible,.q19-seg button:focus-visible,.q19-modes button:focus-visible,.q19-subs button:focus-visible{outline:2px solid #4D3293;outline-offset:2px}',
-    '.q19-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
-    '.q19-pick{gap:12px}',
+    '.q19-btn:focus-visible,.q19-lnk:focus-visible,.q19-seg button:focus-visible,.q19-modes button:focus-visible,.q19-subs button:focus-visible,.q19-pill>button:focus-visible{outline:2px solid #4D3293;outline-offset:2px}',
+    '.q19-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.q19-pick{gap:12px}',
     '.q19-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--border,#E2DFEB);border-radius:12px;background:var(--surface,#fff);overflow:hidden}@media(max-width:1000px){.q19-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '.q19-cell{padding:12px 14px;border-left:1px solid var(--divider,#ECEAF2)}.q19-cell:first-child{border-left:0}.q19-v{font-size:28px;font-weight:600;line-height:1.1;margin:4px 0}.q19-v.bad{color:#B91C1C}.q19-st{font-size:13px;margin-bottom:2px}.q19-cmp{font-size:12px;color:var(--tm,#6B7090);margin-top:6px;padding-top:6px;border-top:1px dashed var(--divider,#ECEAF2)}',
     '.q19-gl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 2px 14px;font-size:13px;color:var(--ts,#4B4C6A)}',
     '.q19-subs{display:flex;gap:22px;border-bottom:1px solid var(--divider,#ECEAF2);margin:0 0 12px}.q19-subs button{font:inherit;font-size:14px;font-weight:600;color:#706398;background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;cursor:pointer}.q19-subs button.on{color:#4D3293;border-bottom-color:#4D3293}',
     '.q19-lead{font-size:16px;line-height:1.45;margin:0 0 10px}.q19-qf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.q19-qf .q19-btn{margin-left:auto}',
-    '.q19-gh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}',
+    '.q19-gh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}#q19 .asof-pill.card{display:none!important}',
     '.q19-fr{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--divider,#ECEAF2)}.q19-fx{text-align:right}',
     '.q19-trk{position:relative;height:8px;border-radius:4px;background:#ECEAF2;margin-bottom:5px}.q19-trk i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.q19-trk s{position:absolute;top:-4px;bottom:-4px;width:2px;background:#231F20}',
     '.q19-emp{text-align:center;padding:24px}.q19-id{font-variant-numeric:tabular-nums}',
+    '.q19-rcab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;position:relative}.q19-rcab>span{font-size:13px;font-weight:700;color:var(--ts,#4B4A5A)}.q19-rcab .q19-clr{font:inherit;font-size:12px;font-weight:700;color:#4D3293;background:none;border:0;cursor:pointer}',
+    '.mp327 .sysl{display:none!important}',
+    '#q8-tour{position:absolute;z-index:100000;width:min(380px,calc(100vw - 24px));background:#fff;color:#1d1b26;border-radius:14px;box-shadow:0 14px 40px rgba(20,12,50,.28),0 2px 6px rgba(20,12,50,.12);padding:20px 22px 18px;font-family:inherit}',
+    '#q8-tour .nt-st{font-size:12px;color:#5f5a72}#q8-tour .nt-pg{display:flex;gap:5px;margin:10px 0 14px}#q8-tour .nt-pg i{width:7px;height:7px;border-radius:9px;background:#d9d6e4}#q8-tour .nt-pg i.on{width:26px;background:#4D3293}#q8-tour .nt-pg i.done{background:#b9aee0}',
+    '#q8-tour h3{margin:0 0 6px;font-size:18px;font-weight:800;color:#1d1b26}#q8-tour p{margin:0 0 6px;font-size:14px;line-height:1.5;color:#3d3950}',
+    '#q8-tour .nt-wh{font-size:13px;color:#3d3950;background:#f3f0fb;border-radius:8px;padding:7px 10px;margin:8px 0 14px}#q8-tour .nt-wh b{color:#4D3293}',
+    '#q8-tour .nt-bt{display:flex;gap:8px;align-items:center}#q8-tour button{font:inherit;font-size:13px;font-weight:700;border-radius:9px;padding:8px 16px;cursor:pointer;border:1px solid #d9d6e4;background:#fff;color:#1d1b26}',
+    '#q8-tour button.nt-pri{background:#4D3293;border-color:#4D3293;color:#fff}#q8-tour button.nt-gh{border-color:transparent;color:#5f5a72;margin-left:auto}#q8-tour button:disabled{opacity:.4;cursor:default}#q8-tour button:focus-visible,.q8-help:focus-visible{outline:2px solid #4D3293;outline-offset:2px}',
+    '#q8-tour .nt-ar{position:absolute;width:14px;height:14px;background:#fff;transform:rotate(45deg)}.q8-on{outline:3px solid #4D3293!important;outline-offset:4px;border-radius:10px;position:relative;z-index:2}',
+    '.q8-help{font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid #CFC6E6;background:#F4F0FC;color:#4D3293;cursor:pointer;white-space:nowrap;align-self:flex-start;margin-left:auto}',
     '@media(max-width:720px){.q19-fr{grid-template-columns:1fr}.q19-fx{text-align:left}.q19-modes button{padding:8px 10px;font-size:13px}}'
   ].join('');
 
+  /* ── job table (All data, Team App): headers, wording, RCA L1 to L4 filters ── */
+  function rcaOf(Jf, r, k){ return Jf.str[r[Jf.rc + k]] || 'Pending RCA'; }
+  function rcaPass(Jf, r, upto){ for(var i = 0; i < upto; i++){ var sel = ST.rca[i]; if(sel && sel.indexOf(rcaOf(Jf, r, i)) < 0) return false; } return true; }
+  function jobTable(){
+    var hostEl = $('q7-host'); if(!hostEl) return;
+    [].forEach.call(hostEl.querySelectorAll('th'), function(th){ var n = th.firstChild; if(!n || n.nodeType !== 3) return; var t = n.textContent.replace(/\s*[▲▼]$/, ''), arrow = n.textContent.slice(t.length); if(t === 'Your call') n.textContent = 'Decision' + arrow; else if(t === 'Audit call') n.textContent = 'Audit' + arrow; });
+    var sub = hostEl.querySelector('.q7-sub'); if(sub) sub.textContent = sub.textContent.replace('the reviewer’s call, the audit call and the notes', 'the decision, the audit and the notes').replace('Click a call or a note', 'Click a decision or a note');
+    var Jf = window.__q3107 && window.__q3107.J ? window.__q3107.J() : null; if(!Jf || Jf.rc == null) return;
+    if(!Jf._all) Jf._all = Jf.rows.slice();
+    var card = hostEl.querySelector('.q7'), tabs = card && card.querySelector('.q7-tabs'); if(!card || !tabs || card.querySelector('.q19-rcab')) return;
+    var h = '<div class="q19-rcab" id="q19-rcab"><span>RCA:</span>';
+    ['RCA L1', 'RCA L2', 'RCA L3', 'RCA L4'].forEach(function(lb, k){
+      var cnt = {}; Jf._all.forEach(function(r){ if(!r[0] || !rcaPass(Jf, r, k)) return; var v = rcaOf(Jf, r, k); cnt[v] = (cnt[v] || 0) + 1; });
+      h += pill('rca' + k, lb, Object.keys(cnt).sort().map(function(v){ return [v, v, null, cnt[v]]; }), ST.rca[k]);
+    });
+    h += (ST.rca.some(function(x){ return x; }) ? '<button type="button" class="q19-clr" data-q19rc="1">Clear RCA filters</button>' : '') + '<span class="q19-mut" style="font-weight:400">Errors only · each list shows what sits under the level picked before it</span></div>';
+    tabs.insertAdjacentHTML('afterend', h);
+  }
+  function applyRca(){
+    var Jf = window.__q3107 && window.__q3107.J ? window.__q3107.J() : null; if(!Jf || Jf.rc == null) return;
+    if(!Jf._all) Jf._all = Jf.rows.slice();
+    var any = ST.rca.some(function(x){ return x; });
+    Jf.rows = !any ? Jf._all.slice() : Jf._all.filter(function(r){ return !r[0] || rcaPass(Jf, r, 4); });
+    if(window.__q3107.state) window.__q3107.state.lim = 100;
+    Q().draw();
+  }
+
   /* ── mount ── */
-  function apply(){ var s = $('tab-q6'); if(s) s.classList.toggle('q19-hide', ST.mode !== 'all'); }
+  function apply(){ var s = host(); if(s) s.classList.toggle('q19-hide', ST.mode !== 'all'); }
   function render(){ var h = $('q19'); if(!h) return; h.innerHTML = html(); apply(); }
   function mount(){
-    var s = $('tab-q6'); if(!s || !Q()) return;
+    var s = host(); if(!s || !Q()) return;
     if(!$('q19-css')){ var st = document.createElement('style'); st.id = 'q19-css'; st.textContent = CSS; document.head.appendChild(st); }
     var ph = s.querySelector('.ph');
-    if(!s.querySelector('#q19')){ var h = document.createElement('div'); h.id = 'q19'; if(ph && ph.nextSibling) s.insertBefore(h, ph.nextSibling); else s.insertBefore(h, s.firstChild); }
-    memo.key = '';   /* the page may have new data after a redraw */
+    if(!s.querySelector('#q19')){ var h = document.createElement('div'); h.id = 'q19'; if(ph && ph.parentNode === s) s.insertBefore(h, ph.nextSibling); else s.insertBefore(h, s.firstChild); }
+    memo.key = '';
     render(); help();
+    if(!SA) try { jobTable(); } catch(e){ console.error('[v3.119 jobs]', e); }
   }
-  function setMode(m){ ST.mode = m; try { localStorage.setItem('mp3119.mode', m); } catch(_){} render(); }
+  function setMode(m){ ST.mode = m; lsSet('mp3119.mode', m); render(); }
+  function redrawFor(k){ if(/^rca/.test(k || '')) Q().draw(); else render(); }
   function onClick(e){
-    var h = $('q19'), t = e.target, b; if(!h || !h.contains(t)) return;
+    var h = $('q19'), t = e.target, b, inRca = t.closest && t.closest('#q19-rcab');
+    if(!h || (!h.contains(t) && !inRca)){ if(ST.open){ var k0 = ST.open; ST.open = null; redrawFor(k0); } return; }
+    if((b = t.closest('.q19-pill > button'))){ var k = b.parentNode.getAttribute('data-q19k'); var was = ST.open; ST.open = ST.open === k ? null : k; redrawFor(k || was); return; }
+    if(t.closest('.q19-dd')) return;
+    if((b = t.closest('[data-q19rc]'))){ ST.rca = [null, null, null, null]; ST.open = null; applyRca(); return; }
+    var openWas = ST.open; ST.open = null;
     if((b = t.closest('[data-q19m]'))){ setMode(b.getAttribute('data-q19m')); return; }
+    if((b = t.closest('[data-q19v2]'))){ ST.view = b.getAttribute('data-q19v2'); lsSet('mp3119.view', ST.view); memo.key = ''; render(); return; }
     if((b = t.closest('[data-q19p]'))){ ST.per = b.getAttribute('data-q19p'); render(); return; }
+    if((b = t.closest('[data-q19t]'))){ ST.sec = b.getAttribute('data-q19t'); lsSet('mp3119.sec', ST.sec); render(); return; }
     if((b = t.closest('[data-q19s]'))){ ST.sub = b.getAttribute('data-q19s'); render(); return; }
     if((b = t.closest('[data-q19a]'))){ ST.jAll = b.getAttribute('data-q19a') === '1'; ST.jLim = 25; render(); return; }
     if((b = t.closest('[data-q19more]'))){ ST.jLim += 50; render(); return; }
-    if((b = t.closest('[data-q19j]'))){ ST.sub = 'jobs'; ST.jSw = b.getAttribute('data-q19j'); ST.jAll = false; ST.jLim = 25; render(); return; }
+    if((b = t.closest('[data-q19j]'))){ ST.sub = 'jobs'; ST.jSw = [b.getAttribute('data-q19j')]; ST.jAll = false; ST.jLim = 25; render(); return; }
     if((b = t.closest('[data-q19c]'))){ var v = b.getAttribute('data-q19c'); try { navigator.clipboard.writeText(v).then(function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy'; }, 1200); }, function(){}); } catch(_){} return; }
     if((b = t.closest('[data-q19e]'))){ openErrors(); return; }
-    if((b = t.closest('[data-q19r]'))){ ST.rv = b.getAttribute('data-q19r'); ST.sub = 'focus'; ST.jSw = ''; setMode('rp'); window.scrollTo(0, 0); return; }
+    if((b = t.closest('[data-q19r]'))){ ST.rv = b.getAttribute('data-q19r'); ST.sub = 'focus'; ST.jSw = null; setMode('rp'); window.scrollTo(0, 0); return; }
+    if(openWas) redrawFor(openWas);
   }
-  function onKey(e){ var r = e.target && e.target.closest && e.target.closest('#q19 [data-q19r]'); if(r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); r.click(); } }
+  function onKey(e){
+    if(e.key === 'Escape' && ST.open){ var k0 = ST.open; ST.open = null; redrawFor(k0); return; }
+    var r = e.target && e.target.closest && e.target.closest('#q19 [data-q19r]'); if(r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); r.click(); } }
   function onInput(e){
-    var t = e.target; if(!t || !t.id) return;
-    if(t.id === 'q19-rv'){ ST.rv = t.value; ST.jSw = ''; ST.jLim = 25; render(); }
-    else if(t.id === 'q19-tl'){ ST.team = t.value; render(); }
-    else if(t.id === 'q19-jsw'){ ST.jSw = t.value; ST.jLim = 25; render(); }
+    var t = e.target; if(!t || !t.getAttribute) return;
+    var vk = t.getAttribute('data-q19vk') || t.getAttribute('data-q19all');
+    if(vk){ if(e.type !== 'change') return;
+      if(vk === 'jsw'){ var all = Object.keys(jobsOf(cur()).reduce(function(o, j){ o[j.sw] = 1; return o; }, {})).sort();
+        ST.jSw = t.hasAttribute('data-q19all') ? (t.checked ? null : []) : pickSel(ST.jSw, all, t.getAttribute('data-q19v'), t.checked); ST.jLim = 25; render(); return; }
+      var m = /^rca(\d)$/.exec(vk); if(m){ var k = +m[1], Jf = window.__q3107.J(), vals = {};
+        Jf._all.forEach(function(r){ if(r[0] && rcaPass(Jf, r, k)) vals[rcaOf(Jf, r, k)] = 1; });
+        ST.rca[k] = t.hasAttribute('data-q19all') ? (t.checked ? null : []) : pickSel(ST.rca[k], Object.keys(vals).sort(), t.getAttribute('data-q19v'), t.checked);
+        for(var j = k + 1; j < 4; j++) ST.rca[j] = null;
+        applyRca(); }
+      return; }
+    if(!t.id) return;
+    if(t.id === 'q19-rv' && e.type === 'change'){ ST.rv = t.value; ST.jSw = null; ST.jLim = 25; render(); }
+    else if(t.id === 'q19-tl' && e.type === 'change'){ ST.team = t.value; render(); }
     else if(t.id === 'q19-find' && e.type === 'input'){ ST.find = t.value; var pos = t.selectionStart; render(); var n = $('q19-find'); if(n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(_){} } }
   }
   function openErrors(){
-    var d = data(), r = d.R.filter(function(x){ return x.name === (ST.rv || ST.me); })[0] || d.R[0], S = Q().S;
-    if(r && S && S.f){ var acts = {}; Q().rows('actual').forEach(function(x){ if(x.name === r.name && x.actor) acts[x.actor] = 1; }); S.f.reviewer = Object.keys(acts); }
-    ST.mode = 'all'; try { localStorage.setItem('mp3119.mode', 'all'); } catch(_){}
+    var r = cur(); ST.mode = 'all'; lsSet('mp3119.mode', 'all');
+    if(SA){
+      try { if(r && typeof NRT2_QF !== 'undefined' && NRT2_QF.reviewer){ NRT2_QF.reviewer.sel = new Set(r.actors); if(typeof nrt2QFBuild === 'function') nrt2QFBuild('reviewer'); }
+        if(typeof window.renderNRT2 === 'function') window.renderNRT2(); } catch(e){ console.error('[v3.119]', e); }
+      render();
+      setTimeout(function(){ var k = $('nrt-tbl-err-wrap'); if(k) window.scrollTo({ top: Math.max(0, k.getBoundingClientRect().top + window.scrollY - 90), behavior: 'instant' }); }, 150);
+      return;
+    }
+    var S = Q().S; if(r && S && S.f){ var acts = {}; Q().rows('actual').forEach(function(x){ if(x.name === r.name && x.actor) acts[x.actor] = 1; }); S.f.reviewer = Object.keys(acts); }
     Q().draw();
     setTimeout(function(){ var k = $('q7-host'); if(k) window.scrollTo({ top: Math.max(0, k.getBoundingClientRect().top + window.scrollY - 90), behavior: 'instant' }); }, 80);
   }
@@ -94905,18 +95019,17 @@ function RT(PS){
   var STEPS = [
     { m: 'lb', a: '#q19 .q19-modes', t: 'Three views', b: 'Leaderboard, Your report and All data. All data is the full table, filters and job lists the page had before.', w: 'Start on the leaderboard, then open your report.' },
     { m: 'lb', a: '#q19 .q19-src', t: 'Where these numbers come from', b: 'Quality scores come from the audit extract, the AHT pass rate from SRT User Metrics, and the job lists from Job Detail. Each file stops on its own date, so numbers can differ slightly.', w: 'Check the dates before you coach from a number.' },
-    { m: 'lb', a: '#q19 .q19-teams', t: 'Team leaderboard', b: 'Each team’s five goals on its combined jobs. Green is at goal, red below. The trophy marks first place; equal scores share it.', w: 'See which goal holds the team back.' },
-    { m: 'lb', a: '#q19 .q19-rvs', t: 'Reviewer leaderboard', b: 'Reviewers grouped by how many of the five goals they meet, so equal scores sit together. A trophy marks all five. A dash means not measured yet.', w: 'Click a name to open that reviewer’s report.' },
+    { m: 'lb', a: '#q19 .q19-ctl', t: 'Actual, Meta Adj, Adj and the period', b: 'Actual is the decision against the audit. Meta Adj and Adj don’t count errors the RCA found were not the reviewer’s. The period sets which weeks count.', w: 'Use Adj for the North Star; Actual before the RCAs are in.' },
+    { m: 'lb', a: '#q19 .q19-rvs', t: 'Reviewer leaderboard', b: 'Reviewers grouped by how many of the five goals they meet, so equal scores sit together. A trophy marks all five. Teams are in the table above, scored on their combined jobs.', w: 'Click a name to open that reviewer’s report.' },
     { m: 'rp', a: '#q19 .q19-strip', t: 'Your five goals', b: 'Four quality goals at 96% and the AHT pass rate at 80%. Under each, your team and the site on the same goal. The line below counts how many you meet.', w: 'Look here first, then at the goals in red.' },
-    { m: 'rp', a: '#q19 .q19-pick', t: 'Reviewer and period', b: 'Pick any reviewer, and the latest week, the last 4 weeks or the month to date. Everything below follows.', w: 'Use the latest week for a weekly check, the month for an MPR.' },
-    { m: 'rp', a: '#q19 .q19-subs', t: 'Where to focus, Breakdown, Your jobs', b: 'Where to focus puts the sub-workflows with the most time at stake first. Breakdown shows Adj Precision and Adj Recall, then AHT, by sub-workflow. Your jobs lists the slowest jobs from Job Detail.', w: 'Open See slow jobs on the first red sub-workflow.' },
-    { m: 'rp', a: '#q19 .q19-rca', t: 'Errors with RCA', b: 'Opens All data filtered to this reviewer: each error shows the reviewer’s call and the audit call, the RCA and the notes.', w: 'Learn from each error before the next shift.' },
-    { m: null, a: '#q19 .q19-modes [data-q19m="all"]', t: 'All data', b: 'The page as it was: filters, Actual, Meta Adj and Adj, the full table and the Errors and Accurate lists. Its own tour is under How to use while All data is open.', w: 'Use it to look up any team, week or sub-workflow.' }
+    { m: 'rp', a: '#q19 .q19-pick', t: 'Reviewer and period', b: 'Pick any reviewer, the score view and the period. Everything below follows.', w: 'Use the latest week for a weekly check, the month for an MPR.' },
+    { m: 'rp', a: '#q19 .q19-subs', t: 'Where to focus, Breakdown, Your jobs', b: 'Where to focus puts the sub-workflows with the most time at stake first. Breakdown shows Precision and Recall, then AHT. Your jobs lists the slowest jobs from Job Detail with the decision and the notes; switch time between m:ss and seconds.', w: 'Open See slow jobs on the first red sub-workflow.' },
+    { m: 'rp', a: '#q19 .q19-rca', t: 'Errors with RCA', b: 'Opens All data filtered to this reviewer: each error shows the decision, the audit, the RCA and the notes. Filter by RCA level 1 to 4 there.', w: 'Learn from each error before the next shift.' },
+    { m: null, a: '#q19 .q19-modes [data-q19m="all"]', t: 'All data', b: 'The page as it was: filters, the full table and the Errors and Accurate lists. Its own tour is under How to use while All data is open.', w: 'Use it to look up any team, week or sub-workflow.' }
   ];
-  var box = null, cur = 0, lit = null;
-  function tClose(done){ if(box){ box.remove(); box = null; } if(lit){ lit.classList.remove('q8-on'); lit = null; } document.removeEventListener('keydown', tKey); window.removeEventListener('resize', tPlace); if(done){ try { localStorage.setItem(KEY, 'done'); } catch(_){} } if(tOpener){ try { tOpener.focus(); } catch(_){} tOpener = null; } }
-  var tOpener = null;
-  function tKey(e){ if(e.key === 'Escape') tClose(true); else if(e.key === 'ArrowRight') tShow(cur + 1); else if(e.key === 'ArrowLeft' && cur > 0) tShow(cur - 1); }
+  var box = null, cur0 = 0, lit = null, tOpener = null;
+  function tClose(done){ if(box){ box.remove(); box = null; } if(lit){ lit.classList.remove('q8-on'); lit = null; } document.removeEventListener('keydown', tKey); window.removeEventListener('resize', tPlace); if(done) lsSet(KEY, 'done'); if(tOpener){ try { tOpener.focus(); } catch(_){} tOpener = null; } }
+  function tKey(e){ if(e.key === 'Escape') tClose(true); else if(e.key === 'ArrowRight') tShow(cur0 + 1); else if(e.key === 'ArrowLeft' && cur0 > 0) tShow(cur0 - 1); }
   function tPlace(){
     if(!box || !lit) return;
     var r = lit.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, vw = document.documentElement.clientWidth;
@@ -94927,7 +95040,7 @@ function RT(PS){
   }
   function tShow(i){
     if(i < 0) i = 0; if(i >= STEPS.length) return tClose(true);
-    cur = i; var s = STEPS[i];
+    cur0 = i; var s = STEPS[i];
     if(s.m && ST.mode !== s.m) setMode(s.m);
     var el = document.querySelector(s.a); if(!el || !el.offsetParent) return tShow(i + 1);
     if(lit) lit.classList.remove('q8-on'); lit = el; el.classList.add('q8-on');
@@ -94936,64 +95049,206 @@ function RT(PS){
     box.innerHTML = '<span class="nt-ar"></span><div class="nt-st">Step ' + (i + 1) + ' of ' + STEPS.length + '</div><div class="nt-pg">' + dots + '</div><h3></h3><p></p><div class="nt-wh"><b>When to use: </b><span></span></div>'
       + '<div class="nt-bt"><button type="button" data-k="b"' + (i === 0 ? ' disabled' : '') + '>Back</button><button type="button" class="nt-pri" data-k="n">' + (i === STEPS.length - 1 ? 'Done' : 'Next') + '</button><button type="button" class="nt-gh" data-k="s">Skip tour</button></div>';
     box.querySelector('h3').textContent = s.t; box.querySelector('p').textContent = s.b; box.querySelector('.nt-wh span').textContent = s.w;
-    box.querySelector('[data-k="b"]').onclick = function(){ tShow(cur - 1); };
-    box.querySelector('[data-k="n"]').onclick = function(){ tShow(cur + 1); };
+    box.querySelector('[data-k="b"]').onclick = function(){ tShow(cur0 - 1); };
+    box.querySelector('[data-k="n"]').onclick = function(){ tShow(cur0 + 1); };
     box.querySelector('[data-k="s"]').onclick = function(){ tClose(true); };
     var r = el.getBoundingClientRect(); window.scrollTo({ top: Math.max(0, r.top + window.scrollY - 140), behavior: 'instant' });
     setTimeout(function(){ tPlace(); try { box.querySelector('[data-k="n"]').focus({ preventScroll: true }); } catch(_){} }, 30);
   }
-  function tStart(opener){ try { window.__q3108 && window.__q3108.close(false); } catch(_){} tOpener = opener || null; tClose(false); tOpener = opener || null; tShow(0); }
+  function oldTour(){ if(SA){ if(typeof window.__nrtTour === 'function') window.__nrtTour(0); } else if(window.__q3108){ window.__q3108.close(false); window.__q3108.show(0); } }
+  function tStart(opener){ try { window.__q3108 && window.__q3108.close(false); } catch(_){} var o = $('nrt-tour'); if(o) o.remove(); tClose(false); tOpener = opener || null; tShow(0); }
   function help(){
-    var b = document.querySelector('#tab-q6 .q8-help');
-    if(!b){ var ph = document.querySelector('#tab-q6 .ph'); if(!ph) return; b = document.createElement('button'); b.type = 'button'; b.className = 'q8-help'; b.textContent = '? How to use'; ph.appendChild(b); }
-    if(b.__q19) return; b.__q19 = true;
-    b.onclick = function(){ if(ST.mode === 'all' && window.__q3108){ tClose(false); window.__q3108.close(false); window.__q3108.show(0); } else tStart(b); };
+    var ph = document.querySelector('#' + HOST + ' .ph'), b = ph && ph.querySelector('.q8-help');
+    if(!b){ if(!ph) return; b = document.createElement('button'); b.type = 'button'; b.className = 'q8-help'; b.textContent = '? How to use'; ph.appendChild(b); }
+    if(!b.__q19){ b.__q19 = true; b.onclick = function(){ if(ST.mode === 'all'){ tClose(false); oldTour(); } else tStart(b); }; }
+    var nb = $('nrt-tour-btn'); if(SA && nb && !nb.__q19){ nb.__q19 = true; nb.onclick = function(){ if(ST.mode === 'all'){ tClose(false); oldTour(); } else tStart(nb); }; }
   }
   var auto = false;
   function after(){
     mount();
-    if(box && lit && !document.body.contains(lit)){ var i = cur; tClose(false); tShow(i); }
-    var done = null; try { done = localStorage.getItem(KEY); } catch(_){}
-    if(!auto && done !== 'done'){ auto = true; setTimeout(function(){ try { window.__q3108 && window.__q3108.close(true); } catch(_){} if(!box) tShow(0); }, 700); }
+    if(box && lit && !document.body.contains(lit)){ var i = cur0; tClose(false); tShow(i); }
+    if(!auto && lsGet(KEY) !== 'done'){ auto = true; setTimeout(function(){ try { window.__q3108 && window.__q3108.close(true); } catch(_){} if(SA){ try { window.__nrtLS && window.__nrtLS.set('nrtapp-tour-v1', 'done'); } catch(_){} var o = $('nrt-tour'); if(o) o.remove(); } if(!box && ST.mode !== 'all') tShow(0); }, SA ? 1600 : 700); }
   }
 
   function init(){
-    var A = window.__q3106after;
-    window.__q3106after = function(){ var r = typeof A === 'function' ? A.apply(this, arguments) : undefined; try { after(); } catch(e){ console.error('[v3.119]', e); } return r; };
-    var Pk = window.__pick;
-    window.__pick = function(i){ try { var rec = (window.__D || {}).R || []; ST.me = i === '' || i == null ? null : (rec[+i] || {}).rv || null; ST.rv = null; memo.key = ''; } catch(_){} return typeof Pk === 'function' ? Pk.apply(this, arguments) : undefined; };
-    var G = window.__go;
-    window.__go = function(p){ if(p !== 'q6' && box) tClose(false); return typeof G === 'function' ? G.apply(this, arguments) : undefined; };
+    if(SA){
+      var R0 = window.renderNRT2;
+      if(typeof R0 === 'function' && !R0.__q19){ var R1 = function(){ var o = R0.apply(this, arguments); try { if(!$('q19')) after(); else apply(); } catch(e){ console.error('[v3.119]', e); } return o; }; R1.__q19 = true; window.renderNRT2 = R1; try { renderNRT2 = R1; } catch(_){} }
+      setInterval(function(){ var s = host(); if(s && s.offsetParent && !$('q19')) after(); }, 1500);
+      after();
+    } else {
+      var A = window.__q3106after;
+      window.__q3106after = function(){ var r = typeof A === 'function' ? A.apply(this, arguments) : undefined; try { after(); } catch(e){ console.error('[v3.119]', e); } return r; };
+      var Pk = window.__pick;
+      window.__pick = function(i){ try { var rec = (window.__D || {}).R || []; ST.me = i === '' || i == null ? null : (rec[+i] || {}).rv || null; ST.rv = null; memo.key = ''; } catch(_){} return typeof Pk === 'function' ? Pk.apply(this, arguments) : undefined; };
+      var G = window.__go;
+      window.__go = function(p){ if(p !== 'q6' && box) tClose(false); return typeof G === 'function' ? G.apply(this, arguments) : undefined; };
+      var s = host(); if(s && s.classList.contains('on')) mount();
+    }
     document.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
     document.addEventListener('change', onInput); document.addEventListener('input', onInput);
-    window.__q3119 = { ST: ST, data: data, render: render, tour: tShow, score: score };
-    var s = $('tab-q6'); if(s && s.classList.contains('on')) mount();
+    window.__q3119 = { ST: ST, data: data, render: render, tour: tShow, score: score, mount: mount };
   }
   if(document.readyState === 'complete') setTimeout(init, 150); else window.addEventListener('load', function(){ setTimeout(init, 150); });
 }
 
-/* ── main app: add the runtime to the Team App export, after the v3.106 to v3.108 runtimes ── */
+/* ── main app side ── */
+function avMap(names){ var o = {}; try { if(typeof window.mpAvFor === 'function') names.forEach(function(n){ var d = window.mpAvFor(n); if(d) o[n] = d; }); } catch(e){ q(e); } return o; }
+function psMap(){ try { if(typeof NRT_POL_SHORT !== 'undefined') return NRT_POL_SHORT; } catch(_){} return {}; }
+function cubeNames(cube){ var s = {}; try { cube.k.forEach(function(k){ s[cube.str[k[4]]] = 1; s[cube.str[k[5]]] = 1; }); } catch(_){} return Object.keys(s).filter(Boolean); }
+
+/* Team App export: add the runtime after the v3.106 to v3.108 runtimes */
 function fix(html){
   if(typeof html !== 'string' || html.indexOf('id="q3106-rt"') < 0 || html.indexOf('id="q3119-rt"') > -1) return html;
   var b = html.lastIndexOf('</body>'); if(b < 0) return html;
-  var ps = {}; try { if(typeof NRT_POL_SHORT !== 'undefined') ps = NRT_POL_SHORT; } catch(_){}
-  var inj = '<script id="q3119-rt">(' + RT.toString() + ')(' + JSON.stringify(ps).replace(/</g, '\\u003c') + ');<\/script>';
-  window.__m3119x = { ok: true, bytes: inj.length };
+  var names = []; try { names = cubeNames(window.mpNrtCube ? window.mpNrtCube() : { k: [], str: [] }); } catch(e){ q(e); }
+  var av = avMap(names), args = JSON.stringify(psMap()) + ',' + JSON.stringify(av) + ',' + JSON.stringify({ host: 'tab-q6' });
+  var inj = '<script id="q3119-rt">(' + RT.toString() + ')(' + args.replace(/</g, '\\u003c') + ');<\/script>';
+  window.__m3119x = { ok: true, bytes: inj.length, photos: Object.keys(av).length, names: names.length };
   return html.slice(0, b) + inj + html.slice(b);
 }
 function ensure(){
   if(window.__MP_NRT_ONLY) return;
   var f = window.mp350PrereadHTML;
-  if(typeof f !== 'function' || f.__m3119) return;
-  var w = function(){ var out, self = this, args = arguments; window.mp350PrereadHTML = f;
-    try { out = f.apply(self, args); } finally { window.mp350PrereadHTML = w; }
-    if(out && typeof out.then === 'function') return out.then(fix);
-    try { return fix(out); } catch(e){ q(e); return out; } };
-  try { Object.keys(f).forEach(function(k){ if(/^__m\d/.test(k)) w[k] = f[k]; }); } catch(_){}
-  w.__m3119 = true; window.mp350PrereadHTML = w;
+  if(typeof f === 'function' && !f.__m3119){
+    var w = function(){ var out, self = this, args = arguments; window.mp350PrereadHTML = f;
+      try { out = f.apply(self, args); } finally { window.mp350PrereadHTML = w; }
+      if(out && typeof out.then === 'function') return out.then(fix);
+      try { return fix(out); } catch(e){ q(e); return out; } };
+    try { Object.keys(f).forEach(function(k){ if(/^__m\d/.test(k)) w[k] = f[k]; }); } catch(_){}
+    w.__m3119 = true; window.mp350PrereadHTML = w;
+  }
+  /* job table: headers Decision and Audit, no system tags, RCA L1 to L4 carried for the filters */
+  var B = window.mp3107Build;
+  if(typeof B === 'function' && !B.__m3119){
+    var B2 = function(){
+      var J = B.apply(this, arguments); if(!J) return J;
+      try {
+        J.head.forEach(function(h){ if(h[1] === 'Your call') h[1] = 'Decision'; else if(h[1] === 'Audit call') h[1] = 'Audit'; });
+        J.str = J.str.map(function(x){ return x && x.indexOf('class="sysl"') > -1 ? x.replace(/<div class="sysl">[\s\S]*?<\/div>/g, '') : x; });
+        var ix = {}; J.str.forEach(function(x, i){ if(!(x in ix)) ix[x] = i; });
+        var sid = function(x){ x = x == null ? '' : String(x); if(!(x in ix)){ ix[x] = J.str.length; J.str.push(x); } return ix[x]; };
+        var src = [];
+        NRT_ERR_ENRICHED.forEach(function(r){ if(typeof nrtIsPenang === 'function' && !nrtIsPenang(r)) return; if(r.outcome !== 'error' && r.outcome !== 'accurate') return; src.push(r); });
+        if(src.length === J.rows.length){
+          var lv = function(v){ v = String(v || '').trim(); return !v || v === 'Pending RCA' || v === '(blank)' ? 'Pending RCA' : v; };
+          J.rc = 7 + J.head.length * 4;
+          J.rows.forEach(function(row, i){ var r = src[i]; row.push(sid(lv(r.rca_l1)), sid(lv(r.rca_l2)), sid(lv(r.rca_l3)), sid(lv(r.rca_l4))); });
+        }
+      } catch(e){ q(e); }
+      return J;
+    };
+    B2.__m3119 = true; window.mp3107Build = B2;
+    window.mp3107Prep = function(){
+      window.__J3107 = null;
+      if(typeof CompressionStream !== 'function') return Promise.resolve(null);
+      var t0 = Date.now(), J;
+      try { J = window.mp3107Build(); } catch(e){ q(e); return Promise.resolve(null); }
+      if(!J) return Promise.resolve(null);
+      var txt = JSON.stringify(J);
+      return new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(buf){
+        window.__J3107 = { gz: b64(buf), raw: txt.length, nE: J.nE, nA: J.nA, ms: Date.now() - t0, rc: J.rc };
+        return window.__J3107;
+      }).catch(function(e){ q(e); return null; });
+    };
+  }
+  /* standalone export: brought back; the file carries the last 2 weeks only, Job Detail included */
+  var X = window.mp398Export;
+  if(typeof X === 'function' && !X.__m3119){
+    var X2 = async function(b, opts){
+      opts = opts || {};
+      var I0 = window.idbList, jd = null, cut = cutoff(), t0 = b ? b.textContent : '';
+      try {
+        window.idbList = function(){ return Promise.resolve(I0 ? I0.apply(this, arguments) : []).then(function(all){ all = all || []; return cut ? all.map(function(r){ return trimRec(r, cut); }) : all; }); };
+        try { var src = typeof window.__jdGet === 'function' ? (window.__jdGet() || []) : [];
+          jd = src.filter(function(j){ var d = pdate(j.date); return !cut || !d || d >= cut; }).map(function(j){ return [String(j.actorId || ''), j.date || '', String(j.jid || ''), j.sw || '', j.decision || '', j.dht == null ? null : j.dht, String(j.notes || '').slice(0, 400)]; }); } catch(e){ q(e); jd = null; }
+        var html = await X.call(this, b, Object.assign({}, opts, { noDownload: true }));
+        window.idbList = I0;
+        if(typeof html !== 'string') return html;
+        if(b){ b.disabled = true; b.textContent = 'Packing…'; }
+        if(jd && jd.length){
+          var gz = await new Response(new Blob([JSON.stringify(jd)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+          var tail = '<script type="application/octet-stream" id="mp3119-jd">' + b64(gz) + '<\/script>';
+          var k = html.lastIndexOf('</html>'); html = k > -1 ? html.slice(0, k) + tail + html.slice(k) : html + tail;
+        }
+        window.__m3119sa = { bytes: html.length, cut: cut ? cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2) : null, jd: jd ? jd.length : 0 };
+        if(opts.noDownload) return html;
+        var d = new Date(), pad = function(n){ return String(n).padStart(2, '0'); };
+        var blob = new Blob([html], { type: 'text/html' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'NRT_QA_AHT_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.html';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
+        try { if(typeof mpMessage === 'function') mpMessage('✓ NRT app saved to your Downloads (' + (html.length / 1048576).toFixed(1) + ' MB, last 2 weeks).', { kind: 'ok' }); } catch(_){}
+        return html;
+      } catch(e){ q(e); try { if(typeof mpMessage === 'function') mpMessage('✗ ' + (e && e.message || e)); } catch(_){} if(opts.noDownload) throw e; }
+      finally { window.idbList = I0; if(b){ b.disabled = false; if(t0) b.textContent = t0; } }
+    };
+    X2.__m3119 = true; window.mp398Export = X2;
+  }
+  if(!document.getElementById('m3119-css')){ var st = document.createElement('style'); st.id = 'm3119-css'; st.textContent = '#tab-nrt2 .ph #mp398-export{display:inline-flex!important}'; document.head.appendChild(st); }
 }
-window.mp3119 = { fix: fix, RT: RT };
+function b64(buf){ var u = new Uint8Array(buf), out = '', CH = 0x8000; for(var i = 0; i < u.length; i += CH) out += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(out); }
+/* last 2 weeks: from the Saturday 13 days before the latest NRT week ending */
+function cutoff(){
+  try { var w = ''; (typeof NRT_ROWS !== 'undefined' ? NRT_ROWS : []).forEach(function(r){ if(r.week && r.week > w) w = r.week; });
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(w); if(!m) return null; return new Date(+m[1], +m[2] - 1, +m[3] - 13); } catch(e){ q(e); return null; }
+}
+function pdate(s){ s = String(s == null ? '' : s).trim().replace(/^"|"$/g, ''); var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if(m) return new Date(+m[1], +m[2] - 1, +m[3]); var t = Date.parse(s); return isNaN(t) ? null : new Date(t); }
+var DATE_COLS = ['Day of report_date', 'report_date', 'Report Date', 'Date of Reviewer decision: (YYYY-MM-DD)', 'Monitor Date', 'day', 'Date', 'date'];
+function csvRecs(t){ var out = [], st = 0, inq = false, n = t.length; for(var i = 0; i < n; i++){ var c = t.charCodeAt(i); if(c === 34) inq = !inq; else if(c === 10 && !inq){ out.push(t.slice(st, i)); st = i + 1; } } if(st < n) out.push(t.slice(st)); return out; }
+function csvSplit(line){ var out = [], i = 0, n = line.length; while(i <= n){ var v; if(line.charCodeAt(i) === 34){ var s = ++i; while(i < n){ if(line.charCodeAt(i) === 34){ if(line.charCodeAt(i + 1) === 34){ i += 2; continue; } break; } i++; } v = line.slice(s, i).replace(/""/g, '"'); i++; while(i < n && line.charCodeAt(i) !== 44) i++; } else { var e = line.indexOf(',', i); if(e < 0) e = n; v = line.slice(i, e); i = e; } out.push(v); i++; } return out; }
+function csvField(line, idx){ var f = 0, i = 0, n = line.length; while(i <= n){ var v; if(line.charCodeAt(i) === 34){ var s = ++i; while(i < n){ if(line.charCodeAt(i) === 34){ if(line.charCodeAt(i + 1) === 34){ i += 2; continue; } break; } i++; } v = line.slice(s, i); i++; while(i < n && line.charCodeAt(i) !== 44) i++; } else { var e = line.indexOf(',', i); if(e < 0) e = n; v = line.slice(i, e); i = e; } if(f === idx) return v; f++; i++; } return ''; }
+function trimRec(r, cut){
+  if(!r || !cut || r.key === 'nrt-roster' || r.key === 'nrt-qmap') return r;
+  var rows = r.rows, keep, n = 0;
+  try {
+    if(Array.isArray(rows)){
+      var k = rows.length ? DATE_COLS.filter(function(c){ return rows[0] && (c in rows[0]); })[0] : null; if(!k) return r;
+      keep = rows.filter(function(x){ var d = pdate(x[k]); return !d || d >= cut; }); n = keep.length;
+    } else if(typeof rows === 'string'){
+      var L = csvRecs(rows); if(L.length < 2) return r;
+      var cols = csvSplit(L[0].replace(/^﻿/, '').replace(/\r$/, '')).map(function(c){ return c.trim(); });
+      var ci = -1; DATE_COLS.some(function(c){ var j = cols.indexOf(c); if(j > -1){ ci = j; return true; } return false; }); if(ci < 0) return r;
+      var out = [L[0]]; for(var x = 1; x < L.length; x++){ var line = L[x]; if(!line.replace(/\r$/, '')) continue; var d = pdate(csvField(line, ci)); if(!d || d >= cut){ out.push(line); n++; } }
+      keep = out.join('\n');
+    } else return r;
+  } catch(e){ q(e); return r; }
+  var o = {}; Object.keys(r).forEach(function(k2){ o[k2] = r[k2]; }); o.rows = keep; o.rowCount = n; return o;
+}
+
+/* inside the standalone file: build the page engine from the loaded data, then the report */
+function standalone(){
+  if(!window.__MP_NRT_ONLY || window.__q3119 || window.__m3119go) return;
+  if(typeof NRT_ROWS === 'undefined' || !NRT_ROWS.length || typeof NRT_ERR_ENRICHED === 'undefined' || !NRT_ERR_ENRICHED.length || !window.mp3106) return;
+  window.__m3119go = 1;
+  try {
+    var P = window.mp3106.payload(); if(!P || !P.ok){ window.__m3119go = 0; window.__m3119why = P && P.why; return; }
+    var css = document.createElement('style'); css.id = 'm3119-sa-css';
+    css.textContent = '#tab-q6{display:none!important}.mp327 .sysl{display:none!important}#nrt-lf-rca2,#nrt-lf-rca3,#nrt-lf-rca4{display:inline-flex!important}';
+    document.head.appendChild(css);
+    window.mp3106.RT(P);
+    try { if(typeof NRT_COL_SHORT !== 'undefined'){ NRT_COL_SHORT.review_out_name = 'Decision'; NRT_COL_SHORT.audit_out = 'Audit'; } } catch(_){}
+    var jd = [], mx = '';
+    var aid = function(x){ return String(x || '').trim().replace(/^#/, ''); };
+    var tgt = function(sw){ var t = typeof nahtGetTarget === 'function' ? nahtGetTarget(sw) : null; if(!(t > 0) && typeof ahtTargetFor === 'function') t = ahtTargetFor(sw); return t > 0 ? Math.round(+t) : null; };
+    var mpl = function(dec){ try { if(window.MPL){ var v = MPL.view(dec, dec); return { n: v.name || '', s: v.show.slice(0, 4), st: MPL.status(dec, dec) }; } } catch(_){} return null; };
+    var byA = {};
+    var index = function(){ byA = {}; mx = ''; memo = {}; jd.forEach(function(j){ var a = aid(j.actorId); (byA[a] = byA[a] || []).push(j); var d = pdate(j.date); if(d){ var s = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); if(s > mx) mx = s; } }); window.__q3119jd = { d: mx }; };
+    var memo = {};
+    var el = document.getElementById('mp3119-jd');
+    if(el && el.textContent.trim()){ try { var bin = atob(el.textContent.trim()), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(t){ jd = JSON.parse(t).map(function(a){ return { actorId: a[0], date: a[1], jid: a[2], sw: a[3], decision: a[4], dht: a[5], notes: a[6] }; }); index(); try { window.__q3119 && window.__q3119.render(); } catch(_){} }).catch(q); } catch(e){ q(e); } }
+    else { jd = typeof window.__jdGet === 'function' ? (window.__jdGet() || []) : []; index(); }
+    window.__q3119jobs = function(actors){ var k = (actors || []).join(','); if(memo[k]) return memo[k]; var out = [];
+      (actors || []).forEach(function(a){ (byA[aid(a)] || []).forEach(function(j){ out.push({ d: j.date, j: j.jid, sw: j.sw, dec: j.decision, dv: mpl(j.decision), h: j.dht == null ? null : Math.round(j.dht), t: tgt(j.sw), no: String(j.notes || '').trim().slice(0, 600) }); }); });
+      return (memo[k] = out); };
+    var wait = function(n){ if(window.__q3106){ RT(psMap(), avMap(cubeNames(P.cube)), { host: 'tab-nrt2', sa: true }); return; } if(n < 40) setTimeout(function(){ wait(n + 1); }, 100); };
+    wait(0);
+  } catch(e){ q(e); window.__m3119go = 0; }
+}
+
+window.mp3119 = { fix: fix, RT: RT, trimRec: trimRec, cutoff: cutoff };
 ensure(); [4500, 10000, 14500, 20500, 28500].forEach(function(t){ setTimeout(ensure, t); });
+var tries = 0, iv = setInterval(function(){ tries++; if(window.__MP_NRT_ONLY) standalone(); if(window.__q3119 || tries > 180) clearInterval(iv); }, 1000);
 })();
 
 </script>
